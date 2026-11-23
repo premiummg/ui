@@ -511,6 +511,13 @@ multi-angle review of the library:
 - `RecipientPickerModal`, `FeedbackModal`, `SendMessageModal` and the five Rippling modals have built-in English and
   French text: `labels` is optional and only needs what an app says differently.
 
+### Added in 0.100.0
+
+- `DayNav`: the day counterpart of `MonthNav` and `WeekNav` (arrows step one day, the date opens a month calendar,
+  `days` makes the days without data faint, future days cannot be picked, a Today button).
+- `Button` centers its label when it is made wide, and `variant="secondary"` has the corners and weight of the
+  primary one.
+
 ### Added in 0.99.0
 
 Pieces both apps had drawn by hand, now here (each with its English and French text built in):
