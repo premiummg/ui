@@ -15,8 +15,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   // ("the confirm button is MAIN red"), so 'danger' is just an alias today.
   primary: 'btn-primary',
   danger: 'btn-primary',
+  // Same corners and weight as primary: the two sit side by side in every Save / Cancel pair.
   secondary:
-    'rounded-xl border border-gray-200 dark:border-white/20 font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition disabled:opacity-60',
+    'rounded-lg border border-gray-200 dark:border-white/20 font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition disabled:opacity-60',
   // A white pill for app chrome that itself sits on a solid colored field -
   // PageHeader's own `actions` slot is exactly this (a real page IS on a
   // .pmg-field band), which every real instance had to hand-roll the same
@@ -85,7 +86,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       // beside it - every other button-shaped component here already
       // includes its own flex layout for exactly this reason.
       aria-pressed={pressed}
-      className={`inline-flex items-center gap-2 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${pressed ? 'ring-2 ring-inset ring-current/30' : ''} ${className}`}
+      // justify-center: a button made wide (w-full, flex-1) keeps its label in the middle, as a reader expects.
+      className={`inline-flex items-center justify-center gap-2 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${pressed ? 'ring-2 ring-inset ring-current/30' : ''} ${className}`}
       {...rest}
     />
   );
