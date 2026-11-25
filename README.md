@@ -511,6 +511,11 @@ multi-angle review of the library:
 - `RecipientPickerModal`, `FeedbackModal`, `SendMessageModal` and the five Rippling modals have built-in English and
   French text: `labels` is optional and only needs what an app says differently.
 
+### Added in 0.101.0
+
+- `HeroSelect`: a compact filter for the red band, next to `MonthNav`/`WeekNav` with `variant="hero"` (its label always
+  shown inside the pill, the real `<select>` underneath, `allLabel` for the no-choice option).
+
 ### Added in 0.100.0
 
 - `DayNav`: the day counterpart of `MonthNav` and `WeekNav` (arrows step one day, the date opens a month calendar,

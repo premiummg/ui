@@ -173,6 +173,8 @@ export { WeekNav } from './components/WeekNav';
 export type { WeekNavProps } from './components/WeekNav';
 export { DayNav } from './components/DayNav';
 export type { DayNavProps } from './components/DayNav';
+export { HeroSelect } from './components/HeroSelect';
+export type { HeroSelectProps, HeroSelectOption } from './components/HeroSelect';
 
 export { AuthShell, AuthError } from './components/AuthShell';
 export type { AuthShellProps, AuthShellLabels, AuthErrorProps } from './components/AuthShell';
