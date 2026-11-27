@@ -43,6 +43,9 @@ export interface ConfirmDialogProps {
   // the first is still in flight. Ignored when `actions` is given; disable
   // each action's own onClick at the call site instead.
   confirmDisabled?: boolean;
+  // Escape and a click outside close it (default). false: only its buttons and its X do, for a result that must not
+  // be thrown away by accident.
+  dismissable?: boolean;
 }
 
 const TONE_STYLES: Record<ConfirmDialogTone, { tile: string; icon: string }> = {
@@ -64,14 +67,14 @@ const TEXT = { en: { confirm: 'Confirm', cancel: 'Cancel' }, fr: { confirm: 'Con
 
 export function ConfirmDialog({
   open, onClose, onConfirm, tone = 'danger', icon: Icon, title, message, children,
-  confirmLabel: confirmIn, cancelLabel: cancelIn, actions, confirmDisabled = false,
+  confirmLabel: confirmIn, cancelLabel: cancelIn, actions, confirmDisabled = false, dismissable = true,
 }: ConfirmDialogProps) {
   const tx = useUiText(TEXT);
   const confirmLabel = confirmIn ?? tx.confirm, cancelLabel = cancelIn ?? tx.cancel;
   if (!open) return null;
   const { tile, icon } = TONE_STYLES[tone];
   return (
-    <Modal onClose={onClose} maxWidth="max-w-sm" ariaLabel={typeof title === 'string' ? title : undefined} dismissable={!confirmDisabled}>
+    <Modal onClose={onClose} maxWidth="max-w-sm" ariaLabel={typeof title === 'string' ? title : undefined} dismissable={dismissable && !confirmDisabled} closeDisabled={confirmDisabled}>
       {Icon && (
         <div className={`w-12 h-12 rounded-lg grid place-items-center mb-4 mx-auto ${tile}`}>
           <Icon size={22} className={icon} />

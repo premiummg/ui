@@ -66,7 +66,8 @@ export function PasswordResultsDialog({ outcome, onClose, labels }: PasswordResu
   return (
     <ConfirmDialog
       open={!!outcome}
-      onClose={() => { if (!passwords) onClose(); }}
+      onClose={onClose}
+      dismissable={!passwords}
       tone="caution"
       title={passwords ? t.title : t.outcomeTitle}
       message={passwords ? t.body : t.failedNote}

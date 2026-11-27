@@ -76,9 +76,9 @@ describe('modal header and search picker', () => {
     expect(screen.getByRole('button', { name: 'Fermer' })).toBeTruthy();
   });
 
-  test('without those props the modal looks as before', () => {
+  test('without those props the modal still has its X, in English', () => {
     render(<Modal onClose={() => {}} title="Plain">x</Modal>);
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
   });
 
   test('the search picker clear button speaks French', () => {

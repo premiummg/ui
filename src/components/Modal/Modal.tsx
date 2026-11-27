@@ -7,8 +7,14 @@ export interface ModalProps {
   onClose: () => void;
   // A small label above the title: what kind of thing this dialog is for, for example the catalogue it belongs to.
   eyebrow?: ReactNode;
-  // Draws a close button (an X) at the top right. Off by default: most dialogs close from their own Cancel button.
+  // The close button (an X) at the top right, on by default: every dialog can be closed the same way, whatever buttons
+  // it has of its own. Beside the title when there is one; with no title it floats at the top right of the content
+  // (the text wraps around it). Disabled while the modal is not dismissable (see closeDisabled). Pass false only for a
+  // modal that draws its own X in its own header.
   showClose?: boolean;
+  // The X greyed out. Defaults to !dismissable (a save in flight); a modal that only refuses Escape and a click
+  // outside, while its X stays a deliberate way out, passes false.
+  closeDisabled?: boolean;
   // The close button's accessible name. Defaults to "Close" ("Fermer" in French).
   closeLabel?: string;
   // Optional built-in heading + one line of supporting copy: the shape
@@ -60,7 +66,7 @@ function lockBodyScroll(): () => void {
 
 const TEXT = { en: { close: 'Close' }, fr: { close: 'Fermer' } };
 
-export function Modal({ onClose, eyebrow, showClose = false, closeLabel, title, description, children, maxWidth = 'max-w-md', zIndex = 'z-50', dismissable = true, ariaLabel, placement = 'center' }: ModalProps) {
+export function Modal({ onClose, eyebrow, showClose = true, closeDisabled, closeLabel, title, description, children, maxWidth = 'max-w-md', zIndex = 'z-50', dismissable = true, ariaLabel, placement = 'center' }: ModalProps) {
   const tx = useUiText(TEXT);
   const id = useId();
   const titleId = `${id}-title`;
@@ -118,6 +124,12 @@ export function Modal({ onClose, eyebrow, showClose = false, closeLabel, title, 
   // happened directly on the overlay, never when either started inside.
   const pressedOverlay = useRef(false);
 
+  const closeButton = (className: string) => (
+    <IconButton aria-label={closeLabel ?? tx.close} onClick={onClose} disabled={closeDisabled ?? !dismissable} className={className}>
+      <FiX size={16} />
+    </IconButton>
+  );
+
   return (
     <div
       // The overlay scrolls when a modal is taller than the screen (a long list, a small window); the panel centres
@@ -137,7 +149,7 @@ export function Modal({ onClose, eyebrow, showClose = false, closeLabel, title, 
         aria-label={title ? undefined : ariaLabel}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={`bg-white dark:bg-(--premium-dark-grey) shadow-xl border-gray-100 dark:border-white/10 w-full outline-none ${maxWidth} ${
+        className={`relative bg-white dark:bg-(--premium-dark-grey) shadow-xl border-gray-100 dark:border-white/10 w-full outline-none ${maxWidth} ${
           placement === 'right'
             ? 'h-full border-l flex flex-col overflow-hidden'
             : placement === 'sheet'
@@ -146,17 +158,13 @@ export function Modal({ onClose, eyebrow, showClose = false, closeLabel, title, 
         }`}
       >
         <div className={placement === 'right' ? 'flex flex-col h-full min-h-0' : placement === 'sheet' ? '' : 'p-6'}>
-          {(eyebrow || showClose) && (
+          {(eyebrow || (showClose && title)) && (
             <div className={`flex items-start justify-between gap-4 ${description ? 'mb-1' : 'mb-4'}`}>
               <div className="min-w-0">
                 {eyebrow && <p className="pmg-eyebrow text-gray-400 dark:text-gray-500 mb-1">{eyebrow}</p>}
                 {title && <h3 id={titleId} className="font-heading font-bold text-gray-900 dark:text-gray-100">{title}</h3>}
               </div>
-              {showClose && (
-                <IconButton aria-label={closeLabel ?? tx.close} onClick={onClose} className="-mt-1 -mr-2 shrink-0">
-                  <FiX size={16} />
-                </IconButton>
-              )}
+              {showClose && closeButton('-mt-1 -mr-2 shrink-0')}
             </div>
           )}
           {title && !eyebrow && !showClose && (
@@ -168,6 +176,7 @@ export function Modal({ onClose, eyebrow, showClose = false, closeLabel, title, 
               {title}
             </h3>
           )}
+          {showClose && !title && !eyebrow && closeButton(placement === 'center' ? 'float-right -mt-1 -mr-2 ml-3 relative z-10' : 'absolute top-3 right-3 z-10')}
           {description && <p id={descriptionId} className="text-sm text-gray-500 dark:text-gray-400 mb-3">{description}</p>}
           {children}
         </div>

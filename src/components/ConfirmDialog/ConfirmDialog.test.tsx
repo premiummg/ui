@@ -78,7 +78,8 @@ describe('ConfirmDialog', () => {
       <ConfirmDialog open onClose={() => {}} title={title} message={message} confirmLabel={confirmLabel} />,
     );
     expect(screen.getByText('Delete this item?')).toBeInTheDocument();
-    expect(container.querySelector('svg')).not.toBeInTheDocument();
+    // The only icon left is the X's, inside its button.
+    expect([...container.querySelectorAll('svg')].filter(svg => !svg.closest('button'))).toHaveLength(0);
   });
 
   test('confirmDisabled disables both the confirm and cancel buttons', () => {

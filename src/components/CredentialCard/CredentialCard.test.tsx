@@ -34,8 +34,12 @@ describe('PasswordResultsDialog', () => {
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Copy all' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith('Ana: p1'));
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(onClose).toHaveBeenCalled();
+    // Its Close button (the X, first, closes it too: a deliberate click, unlike Escape).
+    const [x, close] = screen.getAllByRole('button', { name: 'Close' });
+    fireEvent.click(close);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.click(x);
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 
   test('without passwords it says who failed and closes freely', () => {

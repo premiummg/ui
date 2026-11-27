@@ -62,12 +62,12 @@ describe('Modal', () => {
   });
 
   test('title alone (no description) gets the looser bottom margin', () => {
-    render(<Modal onClose={() => {}} title="Manage Companies" />);
+    render(<Modal onClose={() => {}} title="Manage Companies" showClose={false} />);
     expect(screen.getByText('Manage Companies').className).toContain('mb-4');
   });
 
   test('title with a description gets the tighter bottom margin', () => {
-    render(<Modal onClose={() => {}} title="Delete this?" description="No undo." />);
+    render(<Modal onClose={() => {}} title="Delete this?" description="No undo." showClose={false} />);
     expect(screen.getByText('Delete this?').className).toContain('mb-1');
   });
 
@@ -89,7 +89,7 @@ describe('Modal', () => {
       return (
         <>
           <button onClick={() => setOpen(true)}>open</button>
-          {open && <Modal onClose={() => setOpen(false)}><button>first</button><button>last</button></Modal>}
+          {open && <Modal onClose={() => setOpen(false)} showClose={false}><button>first</button><button>last</button></Modal>}
         </>
       );
     }
@@ -185,5 +185,22 @@ describe('Modal', () => {
   test('the overlay scrolls, so a modal taller than the screen can still be reached', () => {
     const { container } = render(<Modal onClose={() => {}}>tall</Modal>);
     expect(container.firstChild).toHaveClass('overflow-y-auto');
+  });
+  test('every modal has an X that closes it, titled or not', () => {
+    const onClose = vi.fn();
+    const { unmount } = render(<Modal onClose={onClose} title="Edit">form</Modal>);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    unmount();
+    render(<Modal onClose={onClose} ariaLabel="Photo">own header</Modal>);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+  test('the X is disabled while the modal is not dismissable, and showClose={false} leaves it to the modal own header', () => {
+    const { unmount } = render(<Modal onClose={() => {}} title="Saving" dismissable={false}>x</Modal>);
+    expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled();
+    unmount();
+    render(<Modal onClose={() => {}} title="Own X" showClose={false}>x</Modal>);
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
   });
 });

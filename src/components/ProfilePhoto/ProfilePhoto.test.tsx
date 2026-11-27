@@ -36,7 +36,8 @@ describe('ProfilePhoto', () => {
     opener.focus();
     await userEvent.keyboard('{Enter}');
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    // Its own Close button (the X beside it closes it too).
+    await userEvent.click(screen.getAllByRole('button', { name: 'Close' }).slice(-1)[0]);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await userEvent.click(opener);
     await screen.findByRole('dialog');
