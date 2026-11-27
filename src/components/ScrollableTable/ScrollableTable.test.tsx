@@ -57,6 +57,19 @@ describe('ScrollableTable', () => {
       expect(onClick).not.toHaveBeenCalled();
     });
 
+    test('a press inside a text field selects its text: it never pans', () => {
+      const { container } = render(
+        <ScrollableTable dragToScroll>
+          <input aria-label='Note' defaultValue='some text' />
+        </ScrollableTable>,
+      );
+      const el = scrollEl(container);
+      const input = screen.getByLabelText('Note');
+      fireEvent(input, Object.assign(pointerEvent('pointerdown'), { pointerType: 'mouse', button: 0, clientX: 100, pointerId: 1 }));
+      fireEvent(el, Object.assign(pointerEvent('pointermove'), { pointerType: 'mouse', clientX: 40, pointerId: 1 }));
+      expect(el.scrollLeft).toBe(0);
+    });
+
     // Regression: the threshold used to be 5px, tight enough that an
     // ordinary deliberate click's own involuntary mouse jitter (easily
     // 5-8px) got misread as a drag and swallowed the click meant to fire -

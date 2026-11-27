@@ -8,7 +8,7 @@ export interface ScrollableTableProps {
   // Click-and-drag with the mouse pans the content sideways, like a touch
   // swipe but mouse-only and horizontal-only (vertical scroll keeps working
   // through the wheel/scrollbar/touch as usual, untouched). Off by default:
-  // it trades away click-drag text selection inside the scrolled content
+  // it trades away click-drag text selection inside the scrolled content (not inside a field)
   // for the pan gesture, so it's opt-in rather than a silent behavior
   // change for every existing table using this component.
   dragToScroll?: boolean;
@@ -47,6 +47,9 @@ export function ScrollableTable({ maxHeight = 'max(240px, calc(100dvh - 320px))'
     // Nothing to pan - never arm the drag at all, so a click anywhere on a
     // table that currently fits can never be misread as one.
     if (el.scrollWidth <= el.clientWidth + 1) return;
+    // A press on a field (selecting what was typed), on something editable, or on a row being dragged to reorder is
+    // theirs, never a pan.
+    if ((e.target as Element).closest?.('input, textarea, select, [contenteditable="true"], [draggable="true"]')) return;
     dragRef.current = { startX: e.clientX, startScrollLeft: el.scrollLeft, moved: false };
     // Pointer capture is NOT grabbed here. Capturing on every mousedown,
     // before we know this is a drag at all, makes the browser retarget the
