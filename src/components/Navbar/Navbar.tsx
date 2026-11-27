@@ -1,5 +1,6 @@
 import { MouseEvent, ReactNode } from 'react';
 import { PremiumLogo } from '../PremiumLogo';
+import { PremiumMark } from '../PremiumMark';
 import type { Lang } from '../LanguageToggle';
 import { NAV_TONES, NavTone } from './navTone';
 
@@ -46,6 +47,14 @@ export function Navbar({ tone = 'black', children, onLogoClick, homeHref, lang =
     e.preventDefault();
     onLogoClick();
   }
+  // On a phone (under 28rem) the full wordmark and the controls beside it (bells, messages, the avatar) are wider than
+  // the screen and push the whole page sideways: there, the bar shows the P alone, in brand red.
+  const logo = (
+    <>
+      <PremiumLogo size="sm" variant="horizontal" lang={lang} className="max-sm:h-8 max-[28rem]:hidden" />
+      <PremiumMark size={32} title="Premium Management Group" className="hidden max-[28rem]:block text-(--premium-red)" />
+    </>
+  );
   return (
     <div>
       <header className={`relative bg-white ${spec.bg} px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between min-w-0`}>
@@ -55,20 +64,18 @@ export function Navbar({ tone = 'black', children, onLogoClick, homeHref, lang =
         {spec.texture && (
           <div className="absolute inset-0 pmg-texture text-white pointer-events-none hidden dark:block" />
         )}
-        {/* A phone has no room for the full-height logo next to the bell icons and the avatar: it is a
-            size smaller below sm, so the bar never gets wider than the screen. */}
+        {/* A phone has no room for the full-height logo next to the bell icons and the avatar: it is a size smaller below
+            sm, and the P alone under 28rem, so the bar never gets wider than the screen. */}
         <div className="relative shrink-0">
           {homeHref ? (
             <a href={homeHref} onClick={handleLogoClick} aria-label="Go to dashboard" className="block">
-              <PremiumLogo size="sm" variant="horizontal" lang={lang} className="max-sm:h-8" />
+              {logo}
             </a>
           ) : onLogoClick ? (
             <button type="button" onClick={onLogoClick} aria-label="Go to dashboard" className="block">
-              <PremiumLogo size="sm" variant="horizontal" lang={lang} className="max-sm:h-8" />
+              {logo}
             </button>
-          ) : (
-            <PremiumLogo size="sm" variant="horizontal" lang={lang} className="max-sm:h-8" />
-          )}
+          ) : logo}
         </div>
         <div className="relative flex items-center gap-1 sm:gap-1.5 min-w-0">
           {children}
