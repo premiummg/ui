@@ -273,6 +273,8 @@ export { ProgressBar, ShareBar, BAR_TONES } from './components/ProgressBar';
 export type { ProgressBarProps, ShareBarProps, BarTone } from './components/ProgressBar';
 export { Breadcrumbs } from './components/Breadcrumbs';
 export type { BreadcrumbsProps, BreadcrumbItem } from './components/Breadcrumbs';
+export { PhotoPicker } from './components/PhotoPicker';
+export type { PhotoPickerProps, PhotoPickerLabels } from './components/PhotoPicker';
 
 export { ConfirmDialog } from './components/ConfirmDialog';
 export type { ConfirmDialogProps, ConfirmDialogTone, ConfirmDialogAction } from './components/ConfirmDialog';
