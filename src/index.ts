@@ -275,6 +275,12 @@ export { Breadcrumbs } from './components/Breadcrumbs';
 export type { BreadcrumbsProps, BreadcrumbItem } from './components/Breadcrumbs';
 export { PhotoPicker } from './components/PhotoPicker';
 export type { PhotoPickerProps, PhotoPickerLabels } from './components/PhotoPicker';
+export { FileBrowser } from './components/FileBrowser';
+export type {
+  FileBrowserProps, FileBrowserLabels, FileBrowserListing, FileBrowserFolder, FileBrowserFile, FileBrowserTarget, FileBrowserUploadBatch,
+} from './components/FileBrowser';
+export { readDropped, pickedFolder } from './lib/droppedFiles';
+export type { Dropped, DroppedFile } from './lib/droppedFiles';
 
 export { ConfirmDialog } from './components/ConfirmDialog';
 export type { ConfirmDialogProps, ConfirmDialogTone, ConfirmDialogAction } from './components/ConfirmDialog';
