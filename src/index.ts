@@ -266,6 +266,13 @@ export { ProfilePhoto } from './components/ProfilePhoto';
 export type { ProfilePhotoProps, ProfilePhotoRemoveLabels } from './components/ProfilePhoto';
 export { MenuPanel } from './components/OverflowMenu/OverflowMenu';
 export type { MenuPanelProps } from './components/OverflowMenu/OverflowMenu';
+export { formatFileSize } from './lib/fileSize';
+export { Panel } from './components/Panel';
+export type { PanelProps } from './components/Panel';
+export { ProgressBar, ShareBar, BAR_TONES } from './components/ProgressBar';
+export type { ProgressBarProps, ShareBarProps, BarTone } from './components/ProgressBar';
+export { Breadcrumbs } from './components/Breadcrumbs';
+export type { BreadcrumbsProps, BreadcrumbItem } from './components/Breadcrumbs';
 
 export { ConfirmDialog } from './components/ConfirmDialog';
 export type { ConfirmDialogProps, ConfirmDialogTone, ConfirmDialogAction } from './components/ConfirmDialog';
