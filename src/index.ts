@@ -264,6 +264,8 @@ export { Avatar } from './components/Avatar';
 export type { AvatarProps } from './components/Avatar';
 export { ProfilePhoto } from './components/ProfilePhoto';
 export type { ProfilePhotoProps, ProfilePhotoRemoveLabels } from './components/ProfilePhoto';
+export { MenuPanel } from './components/OverflowMenu/OverflowMenu';
+export type { MenuPanelProps } from './components/OverflowMenu/OverflowMenu';
 
 export { ConfirmDialog } from './components/ConfirmDialog';
 export type { ConfirmDialogProps, ConfirmDialogTone, ConfirmDialogAction } from './components/ConfirmDialog';
