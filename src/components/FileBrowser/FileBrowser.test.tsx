@@ -177,6 +177,24 @@ describe('FileBrowser', () => {
     await waitFor(() => expect(downloadBlob).toHaveBeenCalledWith(expect.any(Blob), 'budget.xlsx'));
   });
 
+  test('an image open in the preview goes to the others of the folder, with the buttons or the arrow keys', async () => {
+    const pics = ['a.jpg', 'b.png', 'plan.pdf', 'c.webp'].map((name, i) => ({ id: `p${i}`, name, size: 10, createdAt: '2026-11-30', addedByName: 'Dee', canEdit: false, previewable: true }));
+    render(<Harness start={{ ...ROOT, folders: [], files: pics }} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Preview: a.jpg' }));
+    const dialog = await screen.findByRole('dialog');
+    // The PDF is not one of the images gone through.
+    expect(within(dialog).getByText('1 of 3')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Previous image' })).toBeDisabled();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Next image' }));
+    await waitFor(() => expect(within(screen.getByRole('dialog')).getByText('2 of 3')).toBeInTheDocument());
+    expect(calls.getFile).toHaveBeenLastCalledWith(pics[1], true);
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    await waitFor(() => expect(within(screen.getByRole('dialog')).getByText('3 of 3')).toBeInTheDocument());
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Next image' })).toBeDisabled();
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    await waitFor(() => expect(within(screen.getByRole('dialog')).getByText('2 of 3')).toBeInTheDocument());
+  });
+
   test('a new folder is named in a labelled box; deleting a folder says what goes with it', async () => {
     render(<Harness />);
     await userEvent.click(screen.getByRole('button', { name: /New folder/ }));

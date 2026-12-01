@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
-import { FiDownload, FiEdit2, FiEye, FiFile, FiFolder, FiFolderPlus, FiMove, FiTrash2, FiUpload } from 'react-icons/fi';
+import { FiChevronLeft, FiChevronRight, FiDownload, FiEdit2, FiEye, FiFile, FiFolder, FiFolderPlus, FiMove, FiTrash2, FiUpload } from 'react-icons/fi';
 import type { IconType } from 'react-icons';
 import { useUiLang, useUiText } from '../../lib/i18n';
 import { downloadBlob } from '../../lib/download';
@@ -98,6 +98,9 @@ export interface FileBrowserLabels {
   moveTo: string;
   download: string;
   preview: string;
+  previousImage: string;
+  nextImage: string;
+  imageOf: (n: number, total: number) => string;
   delete: string;
   cancel: string;
   save: string;
@@ -157,6 +160,9 @@ const TEXT: { en: FileBrowserLabels; fr: FileBrowserLabels } = {
     moveTo: 'Move to…',
     download: 'Download',
     preview: 'Preview',
+    previousImage: 'Previous image',
+    nextImage: 'Next image',
+    imageOf: (n, total) => `${n} of ${total}`,
     delete: 'Delete',
     cancel: 'Cancel',
     save: 'Save',
@@ -213,6 +219,9 @@ const TEXT: { en: FileBrowserLabels; fr: FileBrowserLabels } = {
     moveTo: 'Déplacer vers…',
     download: 'Télécharger',
     preview: 'Aperçu',
+    previousImage: 'Image précédente',
+    nextImage: 'Image suivante',
+    imageOf: (n, total) => `${n} sur ${total}`,
     delete: 'Supprimer',
     cancel: 'Annuler',
     save: 'Enregistrer',
@@ -281,6 +290,8 @@ function defaultError(err: unknown, fallback: string): string {
   if (typeof fromApi === 'string' && fromApi) return fromApi;
   return fallback;
 }
+
+const isPdf = (f: { name: string }) => f.name.toLowerCase().endsWith('.pdf');
 
 function batchesOf<T extends { file: File }>(files: T[], maxFiles: number, maxBytes: number): T[][] {
   const out: T[][] = [];
@@ -425,15 +436,36 @@ export function FileBrowser({
     }
   }
 
+  const previewRequest = useRef(0);
   async function preview(file: FileBrowserFile) {
+    const mine = ++previewRequest.current;
     try {
       const blob = await getFile(file, true);
-      const type = blob.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/*');
+      if (mine !== previewRequest.current) return;
+      const type = blob.type || (isPdf(file) ? 'application/pdf' : 'image/*');
       setPreviewing({ file, url: URL.createObjectURL(blob), type });
     } catch (err) {
-      toast(errorMessage(err, t.failed), 'error');
+      if (mine === previewRequest.current) toast(errorMessage(err, t.failed), 'error');
     }
   }
+
+  // The images of the folder on screen, in its order: an image open in the preview goes to the one before or after it,
+  // with the buttons beside it or the arrow keys.
+  const images = (listing?.files ?? []).filter(f => f.previewable && !isPdf(f));
+  const imageIndex = previewing && !isPdf(previewing.file) ? images.findIndex(f => f.id === previewing.file.id) : -1;
+  const goTo = (step: number) => {
+    const next = images[imageIndex + step];
+    if (imageIndex >= 0 && next) void preview(next);
+  };
+  useEffect(() => {
+    if (imageIndex < 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(1); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   async function zip(folderId: string | null, name: string) {
     setZipping(true);
@@ -676,7 +708,34 @@ export function FileBrowser({
           <div className="space-y-4">
             {previewing.type === 'application/pdf'
               ? <iframe src={previewing.url} title={previewing.file.name} className="h-[70vh] w-full rounded-lg border border-gray-200 dark:border-white/20" />
-              : <img src={previewing.url} alt={previewing.file.name} className="mx-auto max-h-[70vh] w-full rounded-lg object-contain" />}
+              : (
+                <div className="relative">
+                  <img src={previewing.url} alt={previewing.file.name} className="mx-auto max-h-[70vh] w-full rounded-lg object-contain" />
+                  {images.length > 1 && imageIndex >= 0 && (
+                    <>
+                      <IconButton
+                        aria-label={t.previousImage}
+                        disabled={imageIndex === 0}
+                        onClick={() => goTo(-1)}
+                        className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full! bg-white/90 shadow-md ring-1 ring-gray-200 disabled:opacity-30 dark:bg-(--premium-steel-grey)/90 dark:ring-white/20"
+                      >
+                        <FiChevronLeft size={20} />
+                      </IconButton>
+                      <IconButton
+                        aria-label={t.nextImage}
+                        disabled={imageIndex === images.length - 1}
+                        onClick={() => goTo(1)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full! bg-white/90 shadow-md ring-1 ring-gray-200 disabled:opacity-30 dark:bg-(--premium-steel-grey)/90 dark:ring-white/20"
+                      >
+                        <FiChevronRight size={20} />
+                      </IconButton>
+                    </>
+                  )}
+                </div>
+              )}
+            {images.length > 1 && imageIndex >= 0 && (
+              <p className="text-center text-xs text-gray-500 dark:text-gray-400" aria-live="polite">{t.imageOf(imageIndex + 1, images.length)}</p>
+            )}
             <FormActions>
               <Button variant="secondary" onClick={() => setPreviewing(null)}>{t.close}</Button>
               <Button onClick={() => void download(previewing.file)}><FiDownload size={14} /> {t.download}</Button>
