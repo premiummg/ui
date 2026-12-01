@@ -39,10 +39,11 @@ describe('PhotoPicker', () => {
     await vi.waitFor(() => expect(screen.queryByText('Not saved yet')).toBeNull());
   });
 
-  test('an empty frame shows the initials and opens the file picker straight away, with no menu and no X', async () => {
+  test('an empty frame shows a camera, not initials, and opens the file picker straight away, with no menu and no X', async () => {
     const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {});
     render(<Harness />);
-    expect(screen.getByText('PS')).toBeInTheDocument();
+    expect(screen.queryByText('PS')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Choose photo' }).querySelector('svg')).not.toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Choose photo' }));
     expect(click).toHaveBeenCalled();
     expect(screen.queryByRole('menu')).toBeNull();

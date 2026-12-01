@@ -10,7 +10,7 @@ export default meta;
 
 type Story = StoryObj<typeof PhotoPicker>;
 
-// A person's photo: round, with the initials until one is picked.
+// A person's photo: round, with a camera until one is picked.
 export const Person: Story = {
   render: () => {
     function Demo() {

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { FiCamera, FiImage, FiMaximize2, FiX } from 'react-icons/fi';
+import { FiCamera, FiMaximize2, FiX } from 'react-icons/fi';
 import { useUiText } from '../../lib/i18n';
 import { usePopover } from '../../hooks/usePopover';
 import { usePopoverSide } from '../../hooks/usePopoverSide';
-import { initials } from '../../lib/initials';
 import { IconButton } from '../IconButton';
 import { Modal } from '../Modal';
 import { Button } from '../Button';
@@ -44,7 +43,7 @@ export interface PhotoPickerProps {
   currentSrc?: string | null;
   // Give this when the saved photo may be taken off from here: the X then also shows for it.
   onRemoveCurrent?: () => void;
-  // Whose or what photo it is: the image's alt text, and the initials when there is none.
+  // Whose or what photo it is: the image's alt text.
   name: string;
   // A person's photo is round; equipment and other things are a rounded square.
   shape?: 'circle' | 'tile';
@@ -86,7 +85,7 @@ const TEXT: { en: PhotoPickerLabels; fr: PhotoPickerLabels } = {
   },
 };
 
-// Picks one photo and shows it before it is saved: the photo picked, else the one already saved, else the initials.
+// Picks one photo and shows it before it is saved: the photo picked, else the one already saved, else a camera.
 // An empty frame opens the file picker when clicked; a frame with a photo opens a menu to change it or see it full size.
 // A photo can also be dragged onto the frame, and the X on its corner takes it off. It never saves anything itself: the
 // caller sends `value` when it saves (a form), or sends it at once in onChange (a page that saves as soon as one is picked).
@@ -180,9 +179,8 @@ export function PhotoPicker({
             <img src={shown} alt={name} onError={() => { if (!preview && currentSrc) setBrokenSrc(currentSrc); }} className="h-full w-full object-cover" />
           ) : (
             <span className="flex h-full w-full items-center justify-center text-gray-400 dark:text-gray-500">
-              {name.trim()
-                ? <span className="font-heading text-2xl font-black text-gray-500 dark:text-gray-400">{initials(name)}</span>
-                : <FiImage size={size / 4} aria-hidden="true" />}
+              {/* No photo yet: a camera, saying a photo goes here. */}
+              <FiCamera size={Math.round(size / 3.5)} aria-hidden="true" />
             </span>
           )}
           {/* What a click does, over the frame while the pointer is on it (or a photo is dragged onto it). */}
