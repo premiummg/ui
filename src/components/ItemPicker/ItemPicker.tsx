@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { FiSearch, FiX } from 'react-icons/fi';
 import { usePopover } from '../../hooks/usePopover';
 import { useUiText } from '../../lib/i18n';
@@ -54,6 +54,7 @@ export function ItemPicker<T>({
   searchPlaceholder, noResultsLabel, clearSelectionLabel, clearQueryLabel, mode = 'select', onCreate, createLabel, disabled = false, onQueryChange, loading = false, loadingLabel,
 }: ItemPickerProps<T>) {
   const tx = useUiText(TEXT);
+  const listId = useId();
   const [query, setQuery] = useState('');
   // usePopover, like SearchPicker: Escape closes the list and nothing else (inside a Modal it used to close the whole
   // dialog and lose what was picked there), and a click outside closes it too.
@@ -104,6 +105,11 @@ export function ItemPicker<T>({
           disabled={disabled}
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
+          // A search box that opens a list to pick from: announced as such, with the list it controls.
+          role="combobox"
+          aria-autocomplete="list"
+          aria-haspopup="listbox"
+          aria-controls={open ? listId : undefined}
           aria-expanded={open}
           // text-base: iOS Safari zooms in on a text input under 16px when it gets focus (the row above is text-sm).
           className="flex-1 min-w-0 bg-transparent outline-none text-base text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
@@ -117,12 +123,14 @@ export function ItemPicker<T>({
 
       {open && !disabled && (!onQueryChange || trimmed) && (
         <div className="absolute z-50 mt-1 w-full bg-white dark:bg-(--premium-dark-grey) border border-gray-100 dark:border-white/10 rounded-2xl shadow-xl overflow-hidden">
-          <div className="max-h-56 overflow-y-auto">
+          <div id={listId} role="listbox" aria-label={searchPlaceholder} className="max-h-56 overflow-y-auto">
             {loading ? (
               <p className="px-4 py-3 text-sm text-gray-400">{loadingLabel ?? tx.searching}</p>
             ) : filtered.length === 0 && onCreate && query.trim() ? (
               <button
                 type="button"
+                role="option"
+                aria-selected={false}
                 onClick={() => { onCreate(query.trim()); changeQuery(''); if (mode !== 'add') setOpen(false); }}
                 className="w-full text-left px-4 py-2.5 text-sm font-semibold hover:bg-gray-50 dark:hover:bg-white/5 transition"
                 style={{ color: 'var(--premium-red)' }}
@@ -136,6 +144,8 @@ export function ItemPicker<T>({
                 <button
                   key={getKey(item)}
                   type="button"
+                  role="option"
+                  aria-selected={selected != null && getKey(selected) === getKey(item)}
                   onClick={() => handleSelect(item)}
                   className="w-full text-left px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-white/5 transition flex items-center justify-between gap-3 border-b border-gray-50 dark:border-white/5 last:border-0"
                 >

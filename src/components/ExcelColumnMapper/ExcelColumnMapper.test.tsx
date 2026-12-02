@@ -40,7 +40,7 @@ async function pickField(header: string, fieldLabel: string) {
   // box - clearing it first is what reopens the search input.
   const clearBtn = within(wrapper).queryByRole('button');
   if (clearBtn) await userEvent.click(clearBtn);
-  const input = within(wrapper).getByRole('textbox');
+  const input = within(wrapper).getByRole('combobox');
   await userEvent.click(input);
   await userEvent.type(input, fieldLabel);
   await userEvent.click(await within(wrapper).findByText(fieldLabel));
@@ -149,7 +149,7 @@ describe('ExcelColumnMapper', () => {
     expect(mappedLabel('Column A')).toBe('Project name');
 
     const wrapperB = pickerFor('Column B');
-    const input = within(wrapperB).getByRole('textbox');
+    const input = within(wrapperB).getByRole('combobox');
     await userEvent.click(input);
     await userEvent.type(input, 'Project name');
     expect(within(wrapperB).queryByText('Project name')).not.toBeInTheDocument();

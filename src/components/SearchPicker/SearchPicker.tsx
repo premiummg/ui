@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { FiSearch, FiX } from 'react-icons/fi';
 import { usePopover } from '../../hooks/usePopover';
 import { POPOVER_PANEL } from '../../lib/popoverPanel';
@@ -41,6 +41,7 @@ const TEXT = {
 
 export function SearchPicker({ groups, placeholder, emptyText: emptyIn, clearLabel: clearIn, value, onChange }: SearchPickerProps) {
   const tx = useUiText(TEXT);
+  const listId = useId();
   const emptyText = emptyIn ?? tx.empty;
   const clearLabel = clearIn ?? tx.clear;
   const [query, setQuery] = useState('');
@@ -117,6 +118,11 @@ export function SearchPicker({ groups, placeholder, emptyText: emptyIn, clearLab
           onChange={e => { setQuery(e.target.value); setOpen(true); }}
           placeholder={placeholder}
           aria-label={placeholder}
+          // A search box that opens a list to pick from: announced as such, with the list it controls.
+          role="combobox"
+          aria-autocomplete="list"
+          aria-haspopup="listbox"
+          aria-controls={open ? listId : undefined}
           aria-expanded={open}
           // text-base overrides the text-sm this inherits from the row
           // wrapper above - iOS Safari auto-zooms on focus for a text input
@@ -125,16 +131,18 @@ export function SearchPicker({ groups, placeholder, emptyText: emptyIn, clearLab
         />
       </div>
       {open && (
-        <div className={`absolute mt-1 w-full max-h-64 overflow-auto bg-white dark:bg-(--premium-dark-grey) border border-gray-100 dark:border-white/10 ${POPOVER_PANEL}`}>
+        <div id={listId} role="listbox" aria-label={placeholder} className={`absolute mt-1 w-full max-h-64 overflow-auto bg-white dark:bg-(--premium-dark-grey) border border-gray-100 dark:border-white/10 ${POPOVER_PANEL}`}>
           {filtered.length === 0 ? (
             <p className="px-4 py-3 text-sm text-gray-400">{emptyText}</p>
           ) : shown.groups.map((g, gi) => (
-            <div key={gi}>
-              {g.label && <p className="px-4 pt-2.5 pb-1 pmg-eyebrow text-gray-400 dark:text-gray-500">{g.label}</p>}
+            <div key={gi} role="group" aria-label={g.label || undefined}>
+              {g.label && <p aria-hidden className="px-4 pt-2.5 pb-1 pmg-eyebrow text-gray-400 dark:text-gray-500">{g.label}</p>}
               {g.items.map(i => (
                 <button
                   key={i.id}
                   type="button"
+                  role="option"
+                  aria-selected={false}
                   onClick={() => select(i)}
                   className="w-full text-left px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-white/5 transition border-b border-gray-50 dark:border-white/5 last:border-0"
                 >
