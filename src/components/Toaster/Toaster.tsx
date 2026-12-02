@@ -35,7 +35,7 @@ const TEXT = { en: { dismiss: 'Dismiss' }, fr: { dismiss: 'Fermer' } };
 export function Toaster({ dismissLabel: dismissIn }: { dismissLabel?: string } = {}) {
   const tx = useUiText(TEXT);
   const dismissLabel = dismissIn ?? tx.dismiss;
-  const { dismiss } = useToast();
+  const { dismiss, hold, release } = useToast();
   const toasts = useToastList();
 
   return (
@@ -47,6 +47,11 @@ export function Toaster({ dismissLabel: dismissIn }: { dismissLabel?: string } =
             key={t.id}
             className={`${bg} text-white rounded-lg shadow-xl px-4 py-3 flex items-center gap-3 pointer-events-auto animate-in`}
             style={{ animation: 'toast-in 0.2s ease-out' }}
+            // Kept while somebody is reading it (pointer on it, or the focus on its button).
+            onMouseEnter={() => hold?.(t.id)}
+            onMouseLeave={() => release?.(t.id)}
+            onFocus={() => hold?.(t.id)}
+            onBlur={() => release?.(t.id)}
           >
             {icon}
             <p className="text-sm flex-1 leading-snug">{t.message}</p>

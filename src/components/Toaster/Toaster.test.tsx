@@ -3,7 +3,7 @@ import { render, screen, renderHook, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ReactNode } from 'react';
 import { Toaster } from './Toaster';
-import { ToastProvider, useToast, emitToast, ToastType } from './ToastContext';
+import { ToastProvider, useToast, emitToast, ToastType, toastDuration } from './ToastContext';
 
 const wrapper = ({ children }: { children: ReactNode }) => <ToastProvider>{children}</ToastProvider>;
 
@@ -58,8 +58,41 @@ describe('Toaster + ToastProvider', () => {
     const { result } = renderHook(() => useToast(), { wrapper });
     act(() => result.current.toast('Something broke', 'error'));
     expect(result.current.toasts).toHaveLength(1);
-    act(() => vi.advanceTimersByTime(6000));
+    act(() => vi.advanceTimersByTime(7900));
+    expect(result.current.toasts).toHaveLength(1);
+    act(() => vi.advanceTimersByTime(100));
     expect(result.current.toasts).toHaveLength(0);
+    vi.useRealTimers();
+  });
+
+  // Long enough to read: a short one 4 s (8 s for an error), a longer one about 60 ms a character, at most 15 s.
+  test('stays longer the longer its message', () => {
+    expect(toastDuration('Saved', 'success')).toBe(4000);
+    expect(toastDuration('Saved', 'error')).toBe(8000);
+    expect(toastDuration('x'.repeat(120), 'error')).toBe(9200);
+    expect(toastDuration('x'.repeat(1000), 'info')).toBe(15000);
+  });
+
+  test('stays while the pointer is on it, and goes a few seconds after it leaves', async () => {
+    vi.useFakeTimers();
+    function Demo() {
+      const { toast } = useToast();
+      return (
+        <>
+          <button onClick={() => toast('Hello', 'info')}>Fire</button>
+          <Toaster />
+        </>
+      );
+    }
+    render(<Demo />, { wrapper });
+    act(() => screen.getByText('Fire').click());
+    const card = screen.getByText('Hello').parentElement!;
+    act(() => { card.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); });
+    act(() => vi.advanceTimersByTime(60000));
+    expect(screen.getByText('Hello')).toBeInTheDocument();
+    act(() => { card.dispatchEvent(new MouseEvent('mouseout', { bubbles: true })); });
+    act(() => vi.advanceTimersByTime(3000));
+    expect(screen.queryByText('Hello')).not.toBeInTheDocument();
     vi.useRealTimers();
   });
 
