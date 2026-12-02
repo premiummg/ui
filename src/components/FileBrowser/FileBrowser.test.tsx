@@ -208,6 +208,18 @@ describe('FileBrowser', () => {
     await waitFor(() => expect(calls.remove).toHaveBeenCalledWith({ kind: 'folder', item: ROOT.folders[0] }));
   });
 
+  test('a folder the person may not delete says so, and the dialog still closes', async () => {
+    calls.folderSummary.mockResolvedValueOnce({ files: 3, folders: 0, canDelete: false });
+    render(<Harness />);
+    await userEvent.click(within(screen.getByText('Plans').closest('tr')!).getByRole('button', { name: 'Delete' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/only an admin or manager can delete it/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Delete' })).toBeDisabled();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(calls.remove).not.toHaveBeenCalled();
+  });
+
   test('Move to starts with nothing picked, and the folder it is already in cannot be picked', async () => {
     render(<Harness />);
     await userEvent.click(within(screen.getByText('site.jpg').closest('tr')!).getByRole('button', { name: 'Move to…' }));

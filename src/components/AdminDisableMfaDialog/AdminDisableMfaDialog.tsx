@@ -67,7 +67,8 @@ export function AdminDisableMfaDialog({ open, onClose, targetName, onConfirm, la
       message={t.body}
       confirmLabel={loading ? t.disabling : t.confirmLabel}
       cancelLabel={t.cancelLabel}
-      confirmDisabled={loading || (asksPassword && !password)}
+      confirmDisabled={loading}
+      confirmBlocked={asksPassword && !password}
     >
       {asksPassword && (
         <PasswordInput

@@ -43,6 +43,10 @@ export interface ConfirmDialogProps {
   // the first is still in flight. Ignored when `actions` is given; disable
   // each action's own onClick at the call site instead.
   confirmDisabled?: boolean;
+  // Only the confirm button can't be pressed (yet): nothing is in flight, so Cancel, the X and Escape stay. For a
+  // confirm that needs something first (a password typed, a division picked) or that isn't allowed at all ("you can't
+  // delete this folder"): confirmDisabled there left the dialog with no way out but reloading the page.
+  confirmBlocked?: boolean;
   // Escape and a click outside close it (default). false: only its buttons and its X do, for a result that must not
   // be thrown away by accident.
   dismissable?: boolean;
@@ -67,7 +71,7 @@ const TEXT = { en: { confirm: 'Confirm', cancel: 'Cancel' }, fr: { confirm: 'Con
 
 export function ConfirmDialog({
   open, onClose, onConfirm, tone = 'danger', icon: Icon, title, message, children,
-  confirmLabel: confirmIn, cancelLabel: cancelIn, actions, confirmDisabled = false, dismissable = true,
+  confirmLabel: confirmIn, cancelLabel: cancelIn, actions, confirmDisabled = false, confirmBlocked = false, dismissable = true,
 }: ConfirmDialogProps) {
   const tx = useUiText(TEXT);
   const confirmLabel = confirmIn ?? tx.confirm, cancelLabel = cancelIn ?? tx.cancel;
@@ -96,7 +100,7 @@ export function ConfirmDialog({
               variant={tone === 'danger' ? 'danger' : 'primary'}
               className="flex-1 justify-center"
               onClick={onConfirm ?? onClose}
-              disabled={confirmDisabled}
+              disabled={confirmDisabled || confirmBlocked}
             >
               {confirmLabel}
             </Button>

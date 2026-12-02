@@ -694,7 +694,7 @@ export function FileBrowser({
         open={!!deleting}
         onClose={() => setDeleting(null)}
         onConfirm={deleting?.allowed ? confirmDelete : undefined}
-        confirmDisabled={!deleting?.allowed}
+        confirmBlocked={!deleting?.allowed}
         tone="danger"
         icon={FiTrash2}
         title={deleting ? (deleting.target.kind === 'file' ? t.deleteFileTitle(deleting.target.item.name) : t.deleteFolderTitle(deleting.target.item.name)) : ''}

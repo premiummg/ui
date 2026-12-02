@@ -88,6 +88,17 @@ describe('ConfirmDialog', () => {
     expect(screen.getByText('Cancel').closest('button')).toBeDisabled();
   });
 
+  test('confirmBlocked disables only the confirm button: Cancel, the X and Escape still close it', async () => {
+    const onClose = vi.fn();
+    render(<ConfirmDialog {...baseProps} open onClose={onClose} confirmBlocked />);
+    expect(screen.getByText('Delete').closest('button')).toBeDisabled();
+    const cancel = screen.getByText('Cancel').closest('button')!;
+    expect(cancel).toBeEnabled();
+    await userEvent.click(cancel);
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
   test('children render between the message and the buttons and message accepts markup', async () => {
     const onConfirm = vi.fn();
     render(
