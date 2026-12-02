@@ -26,13 +26,19 @@ function getErrorStatus(err: unknown): number | undefined {
   return undefined;
 }
 
+// The server's own words when it gave some, else the caller's message, else the fallback. An axios error's own
+// message ("Request failed with status code 401", "Network Error") is the library talking, in English whatever the
+// person's language: the translated fallback says it better.
 function getErrorMessage(err: unknown, fallback: string): string {
   const anyErr = err as any;
   if (anyErr && typeof anyErr === 'object') {
     if (typeof anyErr.response?.data?.error === 'string' && anyErr.response.data.error) {
       return anyErr.response.data.error;
     }
-    if (typeof anyErr.message === 'string' && anyErr.message) return anyErr.message;
+    if (anyErr.isAxiosError === true) return fallback;
+    if (typeof anyErr.message === 'string' && anyErr.message && !/^Request failed with status code \d+$/.test(anyErr.message)) {
+      return anyErr.message;
+    }
   }
   return fallback;
 }
@@ -84,8 +90,9 @@ export function LoginForm({ labels: t, onLogin }: LoginFormProps) {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const trimmedEmail = email.trim();
-    const trimmedPassword = password.trim();
-    if (!EMAIL_RE.test(trimmedEmail) || !trimmedPassword) {
+    // The password goes exactly as typed: a space at its start or end is part of it, and cutting it off meant such a
+    // password could never sign in.
+    if (!EMAIL_RE.test(trimmedEmail) || !password) {
       setError(t.requiredFields);
       return;
     }
@@ -93,12 +100,12 @@ export function LoginForm({ labels: t, onLogin }: LoginFormProps) {
     setSubmitting(true);
     try {
       try {
-        await onLogin(trimmedEmail, trimmedPassword);
+        await onLogin(trimmedEmail, password);
       } catch (err) {
         const status = getErrorStatus(err);
         if (status === undefined || !TRANSIENT_STATUSES.has(status)) throw err;
         await delay(RETRY_DELAY_MS);
-        await onLogin(trimmedEmail, trimmedPassword);
+        await onLogin(trimmedEmail, password);
       }
     } catch (err) {
       setError(getErrorMessage(err, t.loginFailed));

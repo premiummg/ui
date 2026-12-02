@@ -66,6 +66,29 @@ describe('LoginForm', () => {
     expect(onLogin).toHaveBeenCalledWith('jane@premiummg.ca', 'hunter2');
   });
 
+  // A space at the start or end of a password is part of it: cut off, such a password could never sign in.
+  test('the password goes exactly as typed, spaces included', async () => {
+    const onLogin = vi.fn().mockResolvedValue(undefined);
+    render(<LoginForm labels={labels} onLogin={onLogin} />);
+    await userEvent.type(screen.getByLabelText('Email'), 'jane@premiummg.ca');
+    await userEvent.type(screen.getByLabelText('Password'), ' secret pass ');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(onLogin).toHaveBeenCalledWith('jane@premiummg.ca', ' secret pass ');
+  });
+
+  // axios's own message is the library talking in English: the translated fallback is shown instead.
+  test.each([
+    ['a 401 with no server message', Object.assign(new Error('Request failed with status code 401'), { isAxiosError: true, response: { status: 401, data: {} } })],
+    ['a network failure', Object.assign(new Error('Network Error'), { isAxiosError: true })],
+    ['a plain status-code message', new Error('Request failed with status code 500')],
+  ])('%s shows labels.loginFailed, not the library message', async (_name, err) => {
+    const onLogin = vi.fn().mockRejectedValue(err);
+    render(<LoginForm labels={labels} onLogin={onLogin} />);
+    await fillAndSubmit();
+    expect(await screen.findByText('Login failed')).toBeInTheDocument();
+    expect(screen.queryByText(/Request failed|Network Error/)).not.toBeInTheDocument();
+  });
+
   test('a rejection with a message shows that message', async () => {
     const onLogin = vi.fn().mockRejectedValue(new Error('Incorrect email or password.'));
     render(<LoginForm labels={labels} onLogin={onLogin} />);
