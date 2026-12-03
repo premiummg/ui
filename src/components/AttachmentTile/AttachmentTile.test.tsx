@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AttachmentTile } from './AttachmentTile';
+import { AttachmentTile, attachmentKind } from './AttachmentTile';
 
 describe('AttachmentTile', () => {
   test('shows name and size, expanded by default', () => {
@@ -52,5 +52,29 @@ describe('AttachmentTile', () => {
     expect(screen.getByTitle('Télécharger')).toBeInTheDocument();
     expect(screen.getByText('Aucun aperçu.')).toBeInTheDocument();
     expect(screen.getByText('Supprimer')).toBeInTheDocument();
+  });
+
+  test('defaultExpanded={false} starts closed, and opening it reports the new state', async () => {
+    const onExpandedChange = vi.fn();
+    render(<AttachmentTile name="logos.zip" size="246 KB" type="other" defaultExpanded={false} onExpandedChange={onExpandedChange} />);
+    expect(screen.queryByText('No preview available for this file type.')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText('logos.zip'));
+    expect(screen.getByText('No preview available for this file type.')).toBeInTheDocument();
+    expect(onExpandedChange).toHaveBeenLastCalledWith(true);
+    await userEvent.click(screen.getByText('logos.zip'));
+    expect(onExpandedChange).toHaveBeenLastCalledWith(false);
+  });
+
+  test('the icon follows the file kind: the name first, then the type', () => {
+    expect(attachmentKind('logos.zip', 'other')).toBe('archive');
+    expect(attachmentKind('Brand Guideline 2025.PDF', 'other')).toBe('pdf');
+    expect(attachmentKind('policy.docx', 'other')).toBe('document');
+    expect(attachmentKind('hours.xlsx', 'other')).toBe('spreadsheet');
+    expect(attachmentKind('deck.pptx', 'other')).toBe('presentation');
+    expect(attachmentKind('photo.jpeg', 'other')).toBe('image');
+    expect(attachmentKind('scan', 'image')).toBe('image');
+    expect(attachmentKind('notes.txt', 'other')).toBe('other');
+    const { container } = render(<AttachmentTile name="fonts.zip" size="944 KB" type="other" />);
+    expect(container.querySelector('[data-kind="archive"]')).toBeInTheDocument();
   });
 });

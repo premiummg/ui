@@ -78,6 +78,12 @@ describe('FileBrowser', () => {
     expect(screen.queryByText('Drag files or folders here, or click to pick files')).toBeNull();
   });
 
+  test('each file shows the icon of its kind', () => {
+    const { container } = render(<Harness />);
+    expect(container.querySelector('[data-kind="image"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-kind="spreadsheet"]')).toBeInTheDocument();
+  });
+
   test('an empty folder offers the drop zone and the path back; a read-only one offers nothing to change', async () => {
     render(<Harness />);
     await userEvent.click(screen.getByRole('button', { name: 'Open Plans' }));

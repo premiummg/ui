@@ -327,8 +327,8 @@ export type { ExcelColumnMapperProps, ExcelColumnMapperField } from './component
 export { FilePill } from './components/FilePill';
 export type { FilePillProps } from './components/FilePill';
 
-export { AttachmentTile } from './components/AttachmentTile';
-export type { AttachmentTileProps, AttachmentTileType } from './components/AttachmentTile';
+export { AttachmentTile, attachmentKind } from './components/AttachmentTile';
+export type { AttachmentTileProps, AttachmentTileType, AttachmentKind } from './components/AttachmentTile';
 
 export { ImportResultsCard, BulkResultsCard } from './components/ImportResultsCard';
 export type { ImportResult, ImportResultsCardProps, BulkResult, BulkResultsCardProps } from './components/ImportResultsCard';

@@ -1,6 +1,9 @@
 import { useUiText } from '../../lib/i18n';
 import { useState, type ReactNode } from 'react';
-import { FiChevronDown, FiFileText, FiDownload, FiImage } from 'react-icons/fi';
+import { FiChevronDown, FiDownload, FiImage } from 'react-icons/fi';
+import { attachmentKind, FILE_KIND_STYLE } from '../../lib/fileKind';
+
+export { attachmentKind, type AttachmentKind } from '../../lib/fileKind';
 
 export type AttachmentTileType = 'pdf' | 'image' | 'other';
 
@@ -27,11 +30,16 @@ export interface AttachmentTileProps {
   children?: ReactNode;
   // Extra controls (a delete button, say) rendered after the download button.
   actions?: ReactNode;
+  // Whether the tile starts open (the default) or closed, showing only its row.
+  defaultExpanded?: boolean;
+  // Called with the new state each time the row is opened or closed - e.g. to fetch a preview only once it is
+  // first opened.
+  onExpandedChange?: (expanded: boolean) => void;
   className?: string;
 }
 
-// A collapsible row for one uploaded file - name/size, a download action,
-// and (expanded, the default) a preview body. Not a full attachment
+// A collapsible row for one uploaded file - an icon and color for its kind (a zip, a PDF, a Word file, an image...),
+// name/size, a download action, and (expanded, unless defaultExpanded is false) a preview body. Not a full attachment
 // gallery/uploader on its own; FileDropzone + FilePill cover picking files
 // before they're uploaded, this covers showing one that already has been.
 const TEXT = {
@@ -41,18 +49,25 @@ const TEXT = {
 
 export function AttachmentTile({
   name, size, type, previewUrl, onDownload, downloadLabel: downloadIn,
-  noPreviewLabel: noPreviewIn, children, actions, className = '',
+  noPreviewLabel: noPreviewIn, children, actions, defaultExpanded = true, onExpandedChange, className = '',
 }: AttachmentTileProps) {
   const tx = useUiText(TEXT);
   const downloadLabel = downloadIn ?? tx.download, noPreviewLabel = noPreviewIn ?? tx.noPreview;
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  const kind = attachmentKind(name, type);
+  const { Icon, box: iconClass } = FILE_KIND_STYLE[kind];
+  function toggle() {
+    const next = !expanded;
+    setExpanded(next);
+    onExpandedChange?.(next);
+  }
   return (
     <div className={`rounded-xl border border-gray-100 dark:border-white/10 bg-white dark:bg-(--premium-dark-grey) overflow-hidden ${className}`}>
       <div className="flex items-center gap-2 pl-3 pr-2 py-2.5">
-        <button type="button" onClick={() => setExpanded(v => !v)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+        <button type="button" onClick={toggle} aria-expanded={expanded} className="flex min-w-0 flex-1 items-center gap-2 text-left">
           <FiChevronDown size={14} className={`shrink-0 text-gray-400 transition-transform ${expanded ? '' : '-rotate-90'}`} />
-          <div className="w-8 h-8 shrink-0 rounded-lg grid place-items-center bg-(--premium-red-light)">
-            <FiFileText size={14} className="text-(--premium-red)" />
+          <div className={`w-8 h-8 shrink-0 rounded-lg grid place-items-center ${iconClass}`} data-kind={kind}>
+            <Icon size={14} />
           </div>
           <div className="min-w-0">
             <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{name}</p>

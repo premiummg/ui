@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
-import { FiChevronLeft, FiChevronRight, FiDownload, FiEdit2, FiEye, FiFile, FiFolder, FiFolderPlus, FiMove, FiTrash2, FiUpload } from 'react-icons/fi';
+import { FiChevronLeft, FiChevronRight, FiDownload, FiEdit2, FiEye, FiFolder, FiFolderPlus, FiMove, FiTrash2, FiUpload } from 'react-icons/fi';
 import type { IconType } from 'react-icons';
 import { useUiLang, useUiText } from '../../lib/i18n';
 import { downloadBlob } from '../../lib/download';
+import { attachmentKind, FILE_KIND_STYLE } from '../../lib/fileKind';
 import { readDropped, pickedFolder, type Dropped } from '../../lib/droppedFiles';
 import { Alert } from '../Alert';
 import { Button } from '../Button';
@@ -640,7 +641,7 @@ export function FileBrowser({
                           aria-label={f.previewable ? `${t.preview}: ${f.name}` : `${t.download}: ${f.name}`}
                           className="flex items-center gap-2.5 text-left hover:underline"
                         >
-                          <FiFile size={16} className="shrink-0 text-gray-400" aria-hidden="true" />
+                          <FileKindIcon name={f.name} />
                           <span className="break-all text-gray-900 dark:text-gray-100">{f.name}</span>
                         </button>
                       </td>
@@ -866,4 +867,11 @@ function MoveModal({ t, target, from, loadFolderTree, errorMessage, onClose, onM
       </div>
     </Modal>
   );
+}
+
+// A file row's icon, in its kind's color (a zip, a PDF, a Word file, an image...).
+function FileKindIcon({ name }: { name: string }) {
+  const kind = attachmentKind(name);
+  const { Icon, text } = FILE_KIND_STYLE[kind];
+  return <Icon size={16} className={`shrink-0 ${text}`} data-kind={kind} aria-hidden="true" />;
 }
