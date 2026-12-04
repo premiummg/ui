@@ -338,6 +338,10 @@ export { ItemPicker } from './components/ItemPicker';
 export type { ItemPickerProps } from './components/ItemPicker';
 export { SearchPicker } from './components/SearchPicker';
 export type { SearchPickerProps, PickerItem, PickerGroup } from './components/SearchPicker';
+export { MultiSearchPicker } from './components/MultiSearchPicker';
+export type { MultiSearchPickerProps } from './components/MultiSearchPicker';
+export { DiscardChangesDialog } from './components/DiscardChangesDialog';
+export type { DiscardChangesDialogProps } from './components/DiscardChangesDialog';
 
 export { AddressAutocomplete, searchAddress } from './components/AddressAutocomplete';
 export type { AddressAutocompleteProps, AddressSuggestion, SearchAddressOptions } from './components/AddressAutocomplete';
@@ -395,6 +399,7 @@ export { useScrollToError } from './hooks/useScrollToError';
 export { useScrollToErrors } from './hooks/useScrollToErrors';
 export { useGoBack, useLeaveTo, useHistoryTracker } from './hooks/useGoBack';
 export { useConfirmDiscard } from './hooks/useConfirmDiscard';
+export { useUnsavedChanges } from './hooks/useUnsavedChanges';
 export { usePopoverSide } from './hooks/usePopoverSide';
 export { useDragReorder, moveItem } from './hooks/useDragReorder';
 export { nameParts } from './lib/names';

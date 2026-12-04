@@ -23,6 +23,8 @@ export interface SearchPickerProps {
   clearLabel?: string;
   value?: PickerItem | null;
   onChange: (item: PickerItem | null) => void;
+  // The search box's id, so a visible label can point at it (htmlFor).
+  id?: string;
 }
 
 // A search-then-select combobox: a plain text box until focused, then a
@@ -39,7 +41,7 @@ const TEXT = {
   fr: { empty: 'Aucun résultat', clear: 'Effacer la sélection', more: (n: number) => `${n} de plus : continuez à écrire pour réduire la liste` },
 };
 
-export function SearchPicker({ groups, placeholder, emptyText: emptyIn, clearLabel: clearIn, value, onChange }: SearchPickerProps) {
+export function SearchPicker({ groups, placeholder, emptyText: emptyIn, clearLabel: clearIn, value, onChange, id }: SearchPickerProps) {
   const tx = useUiText(TEXT);
   const listId = useId();
   const emptyText = emptyIn ?? tx.empty;
@@ -111,6 +113,7 @@ export function SearchPicker({ groups, placeholder, emptyText: emptyIn, clearLab
       >
         <FiSearch size={14} className="text-gray-400 shrink-0" />
         <input
+          id={id}
           value={query}
           autoFocus={focusBox}
           // Used once: a form reset later must not have the box take the focus (and open the list) on its own.
