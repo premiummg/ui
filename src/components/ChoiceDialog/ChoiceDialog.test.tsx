@@ -29,6 +29,15 @@ describe('ChoiceDialog', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  test('an answer with an icon shows it beside its label, and the button is still named by its words', () => {
+    const pick = vi.fn();
+    render(<ChoiceDialog open onClose={() => {}} title="What?" options={[{ label: 'Survey', hint: 'Questions', icon: <svg data-testid="icon" />, onClick: pick }]} />);
+    const button = screen.getByRole('button', { name: /Survey/ });
+    expect(button).toContainElement(screen.getByTestId('icon'));
+    fireEvent.click(button);
+    expect(pick).toHaveBeenCalled();
+  });
+
   test('renders nothing while closed', () => {
     render(<ChoiceDialog open={false} onClose={() => {}} title="x" options={[]} />);
     expect(screen.queryByRole('dialog')).toBeNull();

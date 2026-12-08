@@ -10,6 +10,8 @@ import { useUiText } from '../../lib/i18n';
 export interface ChoiceDialogOption {
   label: string;
   hint?: string;
+  // Drawn in a small square at the left of the answer (a message, a survey), so each one reads at a glance.
+  icon?: ReactNode;
   onClick: () => void;
   tone?: 'default' | 'danger';
   disabled?: boolean;
@@ -39,6 +41,32 @@ export function ChoiceDialog({ open, onClose, title, message, options, error, ca
       <div className="space-y-2">
         {options.map((o) => {
           const danger = o.tone === 'danger';
+          const text = (
+            <>
+              <span className="block">{o.label}</span>
+              {o.hint && <span className={`block text-xs font-normal ${danger ? 'text-red-400' : 'text-gray-400'}`}>{o.hint}</span>}
+            </>
+          );
+          if (o.icon) {
+            return (
+              <Button
+                key={o.label}
+                variant="secondary"
+                onClick={o.onClick}
+                disabled={o.disabled}
+                className={`w-full justify-start! gap-3 text-left ${danger ? 'border-red-300 text-red-700 dark:border-red-700 dark:text-red-400' : ''}`}
+              >
+                <span
+                  aria-hidden
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg ${danger ? 'bg-red-50 dark:bg-red-900/20' : 'bg-gray-100 dark:bg-white/10'}`}
+                  style={danger ? undefined : { color: 'var(--premium-red)' }}
+                >
+                  {o.icon}
+                </span>
+                <span className="min-w-0 flex-1">{text}</span>
+              </Button>
+            );
+          }
           return (
             <Button
               key={o.label}
@@ -47,8 +75,7 @@ export function ChoiceDialog({ open, onClose, title, message, options, error, ca
               disabled={o.disabled}
               className={`w-full flex-col items-start! text-left ${danger ? 'border-red-300 text-red-700 dark:border-red-700 dark:text-red-400' : ''}`}
             >
-              <span className="block">{o.label}</span>
-              {o.hint && <span className={`block text-xs font-normal ${danger ? 'text-red-400' : 'text-gray-400'}`}>{o.hint}</span>}
+              {text}
             </Button>
           );
         })}
