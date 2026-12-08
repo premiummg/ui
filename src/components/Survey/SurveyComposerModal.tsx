@@ -13,6 +13,7 @@ import { DashedAddButton } from '../DashedAddButton';
 import { DatePicker } from '../DatePicker';
 import { FieldError } from '../FieldError';
 import { useToast } from '../Toaster';
+import { RecipientsLabel } from '../SendMessageModal/SendMessageModal';
 import { useUiText } from '../../lib/i18n';
 import { SURVEY_TEXT, type SurveyText } from './text';
 import { SURVEY_LIMITS, type SurveyDraftQuestion, type SurveyQuestionType } from './types';
@@ -35,6 +36,9 @@ export interface SurveyComposerModalProps {
   // Resolves once the survey is sent; rejects with an Error whose message shows as is.
   onSend: (fields: SurveyFields) => Promise<void>;
   onSent?: () => void;
+  // Shows a Change button beside "To": the caller opens the list of people over this modal (which keeps what was
+  // written) and passes the new recipientIds and recipientNames when the sender continues.
+  onChangeRecipients?: () => void;
   // Today where the sender is (YYYY-MM-DD): the first day the deadline can be. Defaults to the device's today.
   today?: string;
   labels?: Partial<SurveyText>;
@@ -85,7 +89,7 @@ export function surveyProblem(title: string, questions: SurveyDraftQuestion[], t
 // Writes a survey for the people already picked: a title, an optional message, 1 to 10 questions (one choice,
 // several choices or a short text, each required or not, a choice question with an optional "Other"), whether it holds
 // the app until answered, and an optional day it closes. The questions cannot change once it is sent.
-export function SurveyComposerModal({ recipientIds, recipientNames, onClose, onSend, onSent, today, labels }: SurveyComposerModalProps) {
+export function SurveyComposerModal({ recipientIds, recipientNames, onClose, onSend, onSent, onChangeRecipients, today, labels }: SurveyComposerModalProps) {
   const t: SurveyText = { ...useUiText(SURVEY_TEXT), ...labels };
   const { toast } = useToast();
   const id = useId();
@@ -143,7 +147,7 @@ export function SurveyComposerModal({ recipientIds, recipientNames, onClose, onS
     <Modal onClose={onClose} title={t.heading} maxWidth="max-w-2xl" closeDisabled={sending}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <div>
-          <FormLabel text={t.to} />
+          <RecipientsLabel text={t.to} change={t.changeRecipients} onChange={onChangeRecipients} disabled={sending} />
           {recipientNames?.length ? (
             <ul aria-label={t.to} className="max-h-36 divide-y divide-gray-100 overflow-y-auto rounded-lg border border-gray-200 bg-gray-50 dark:divide-white/10 dark:border-white/15 dark:bg-white/5">
               {recipientNames.map((name, i) => (

@@ -32,6 +32,8 @@ export interface RecipientPickerModalProps {
   onClose: () => void;
   // Called with the people ticked, in list order, when the sender continues.
   onContinue: (selected: RecipientPerson[]) => void;
+  // The people already ticked when it opens: the ones picked before, when the sender goes back to change them.
+  initialSelectedIds?: string[];
   labels?: Partial<RecipientPickerLabels>;
 }
 
@@ -39,10 +41,10 @@ export interface RecipientPickerModalProps {
 // sender is allowed to address. Presentational; the caller decides who is in
 // the list (their division, admins, ...) and what happens with the pick, which
 // in both apps is handing it on to SendMessageModal.
-export function RecipientPickerModal({ people, onClose, onContinue, labels }: RecipientPickerModalProps) {
+export function RecipientPickerModal({ people, onClose, onContinue, initialSelectedIds, labels }: RecipientPickerModalProps) {
   const t: RecipientPickerLabels = { ...useUiText(DEFAULT_LABELS), ...labels };
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(initialSelectedIds ?? []));
 
   const q = query.trim().toLowerCase();
   const visible = useMemo(

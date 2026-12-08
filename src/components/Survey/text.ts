@@ -23,6 +23,7 @@ export const SURVEY_TEXT = {
     // composing
     heading: 'New survey',
     to: 'To',
+    changeRecipients: 'Change',
     titleLabel: 'Title',
     titlePlaceholder: 'e.g. Work schedule for the holidays',
     messageLabel: 'Message (optional)',
@@ -106,6 +107,7 @@ export const SURVEY_TEXT = {
     surveyNotice: 'Répondez à ce sondage pour continuer.',
     heading: 'Nouveau sondage',
     to: 'À',
+    changeRecipients: 'Modifier',
     titleLabel: 'Titre',
     titlePlaceholder: 'ex. Horaire de travail pour les fêtes',
     messageLabel: 'Message (facultatif)',

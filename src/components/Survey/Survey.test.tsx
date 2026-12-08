@@ -62,6 +62,22 @@ describe('SurveyForm', () => {
 });
 
 describe('SurveyComposerModal', () => {
+  test('Change beside "To" shows only with onChangeRecipients, and new people keep what was written', async () => {
+    const onChange = vi.fn();
+    const props = { onClose: vi.fn(), onSend: vi.fn(), today: '2026-12-08' };
+    const { rerender } = render(<SurveyComposerModal {...props} recipientIds={['1']} recipientNames={['Ada']} />);
+    expect(screen.queryByRole('button', { name: 'Change' })).not.toBeInTheDocument();
+
+    rerender(<SurveyComposerModal {...props} recipientIds={['1']} recipientNames={['Ada']} onChangeRecipients={onChange} />);
+    await userEvent.type(screen.getByLabelText(/^Title/), 'Holiday shifts');
+    await userEvent.click(screen.getByRole('button', { name: 'Change' }));
+    expect(onChange).toHaveBeenCalledTimes(1);
+
+    rerender(<SurveyComposerModal {...props} recipientIds={['1', '2']} recipientNames={['Ada', 'Grace']} onChangeRecipients={onChange} />);
+    expect(screen.getByText('Grace')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Title/)).toHaveValue('Holiday shifts');
+  });
+
   test('sends the questions as written: options trimmed and empty ones left out, text questions without options', async () => {
     const onSend = vi.fn().mockResolvedValue(undefined);
     render(<SurveyComposerModal recipientIds={['1', '2']} recipientNames={['Ada', 'Grace']} onClose={vi.fn()} onSend={onSend} today="2026-12-08" />);

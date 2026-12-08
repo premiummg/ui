@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react';
 import { Modal } from '../Modal';
 import { FormLabel } from '../FormLabel';
 import { Avatar } from '../Avatar';
+import { TextButton } from '../TextButton';
 import { useToast } from '../Toaster';
 import { ImageAttachmentPicker, type ImageAttachmentPickerStrings } from '../ImageAttachments/ImageAttachments';
 import { useUiText } from '../../lib/i18n';
@@ -16,6 +17,8 @@ export interface SendMessageModalLabels {
   // Fallback for the "To" field (and the sent-toast) when recipientNames is
   // omitted - a plain count instead of a name list.
   recipientCount: (n: number) => string;
+  // The button beside "To" that goes back to the list of people (with onChangeRecipients).
+  changeRecipients?: string;
   titleLabel: string;
   titlePlaceholder: string;
   messageLabel: string;
@@ -57,6 +60,9 @@ export interface SendMessageModalProps {
   // Called right after a successful send, before onClose - e.g. to exit a
   // bulk-selection mode or refresh a list.
   onSent?: () => void;
+  // Shows a Change button beside "To": the caller opens the list of people over this modal (which keeps what was
+  // written) and passes the new recipientIds and recipientNames when the sender continues.
+  onChangeRecipients?: () => void;
   labels?: Partial<SendMessageModalLabels>;
   // Lets the sender attach images; omit to leave attachments out. `label` is the
   // visible field label (e.g. "Images (optional)").
@@ -64,6 +70,17 @@ export interface SendMessageModalProps {
   // false hides the "how should they respond" choice and always sends requiresReply: false, for a sender
   // who may only write ordinary messages. Defaults to true.
   allowResponseRequest?: boolean;
+}
+
+// The "To" label, with a Change button at its right when the caller lets the sender pick the people again.
+export function RecipientsLabel({ text, change, onChange, disabled }: { text: string; change?: string; onChange?: () => void; disabled?: boolean }) {
+  if (!onChange) return <FormLabel text={text} />;
+  return (
+    <div className="flex items-baseline justify-between gap-2">
+      <FormLabel text={text} />
+      <TextButton tone="accent" size="sm" onClick={onChange} disabled={disabled}>{change}</TextButton>
+    </div>
+  );
 }
 
 // Two labeled options instead of a checkbox - a checkbox needs prose to
@@ -108,7 +125,7 @@ function ReplyModeOption({ selected, onSelect, title, description }: {
 // system and pmg-intranet, which had each hand-written their own version.
 // Presentational only - onSend does the real API call; this has no opinion
 // on the payload shape beyond the three fields a person actually fills in.
-export function SendMessageModal({ recipientIds, recipientNames, onClose, onSend, onSent, labels, images, allowResponseRequest = true }: SendMessageModalProps) {
+export function SendMessageModal({ recipientIds, recipientNames, onClose, onSend, onSent, onChangeRecipients, labels, images, allowResponseRequest = true }: SendMessageModalProps) {
   const t: SendMessageModalLabels = { ...useUiText(DEFAULT_LABELS), ...labels };
   const { toast } = useToast();
   const [title, setTitle] = useState('');
@@ -142,7 +159,7 @@ export function SendMessageModal({ recipientIds, recipientNames, onClose, onSend
     <Modal onClose={onClose} title={t.heading} maxWidth="max-w-lg">
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <FormLabel text={t.to} />
+          <RecipientsLabel text={t.to} change={t.changeRecipients} onChange={onChangeRecipients} disabled={sending} />
           {recipientNames?.length ? (
             // One person per line with their avatar, in a box that scrolls: a message to a whole division
             // used to become one long wall of names that pushed the form out of the window.

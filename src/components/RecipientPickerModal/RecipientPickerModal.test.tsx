@@ -40,6 +40,16 @@ describe('RecipientPickerModal', () => {
     expect(onContinue).toHaveBeenCalledWith([people[0]]);
   });
 
+  test('opens with the people picked before already ticked, and one more is added to them', async () => {
+    const onContinue = vi.fn();
+    render(<RecipientPickerModal people={people} initialSelectedIds={['1']} onClose={vi.fn()} onContinue={onContinue} labels={labels} />);
+    expect(screen.getByLabelText(/Ada Lovelace/)).toBeChecked();
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText(/Grace Hopper/));
+    await userEvent.click(screen.getByText('Continue'));
+    expect(onContinue).toHaveBeenCalledWith(people);
+  });
+
   test('shows the empty text when nothing matches', async () => {
     render(<RecipientPickerModal people={people} onClose={vi.fn()} onContinue={vi.fn()} labels={labels} />);
     await userEvent.type(screen.getByLabelText('Search people'), 'zzz');
