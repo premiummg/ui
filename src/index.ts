@@ -314,6 +314,14 @@ export { FeedbackModal } from './components/FeedbackModal';
 export type { FeedbackModalProps, FeedbackModalLabels, FeedbackFields } from './components/FeedbackModal';
 export { SendMessageModal } from './components/SendMessageModal';
 export type { SendMessageModalProps, SendMessageModalLabels, SendMessageFields } from './components/SendMessageModal';
+export {
+  SurveyForm, surveyAnswersOf, SurveyComposerModal, surveyProblem, SurveyResults, surveyAnswerText, SURVEY_TEXT, SURVEY_LIMITS,
+  surveyXlsxRows, downloadSurveyXlsx,
+} from './components/Survey';
+export type {
+  SurveyFormProps, SurveyComposerModalProps, SurveyFields, SurveyResultsProps, SurveyText,
+  SurveyQuestion, SurveyQuestionType, SurveyAnswer, SurveyDraftQuestion, SurveyResultsData,
+} from './components/Survey';
 
 export { NewsTicker } from './components/NewsTicker';
 export type { NewsTickerProps, NewsTickerItem } from './components/NewsTicker';

@@ -1,6 +1,10 @@
 import { FiAlertCircle } from 'react-icons/fi';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Avatar } from '../Avatar';
+import { SurveyForm } from '../Survey/SurveyForm';
+import { SURVEY_TEXT } from '../Survey/text';
+import type { SurveyAnswer, SurveyQuestion } from '../Survey/types';
+import { useUiText } from '../../lib/i18n';
 
 // A work date is a calendar day, not an instant: `new Date('2026-11-13')` is midnight UTC, which a person west of
 // UTC sees as the evening of the 12th. Built from its own year, month and day it stays on the day it names.
@@ -55,6 +59,8 @@ export interface AnnouncementItem {
   // gate says it is a group message and names them, so a reply isn't mistaken
   // for a private one-to-one answer. Omit for a single-recipient message.
   recipients?: { id?: string; name: string }[] | null;
+  // A survey that holds the app: answered right here, with its questions, instead of a reply.
+  survey?: { questions: SurveyQuestion[]; my_answers?: SurveyAnswer[] | null } | null;
 }
 
 export interface AnnouncementGateLabels {
@@ -82,6 +88,8 @@ export interface AnnouncementGateLabels {
   // Passed to `Date.toLocaleDateString` for a submission summary's date
   // line (e.g. 'en-CA'/'fr-CA'). Defaults to the browser's own locale.
   dateLocale?: string;
+  // "Answer this survey to carry on." Defaults to the built-in text.
+  surveyNotice?: string;
 }
 
 export interface AnnouncementGateProps {
@@ -95,6 +103,9 @@ export interface AnnouncementGateProps {
   // falling back to labels.sendError. `reply` is the trimmed textarea value,
   // '' when the sender didn't require one.
   onRespond: (id: string, reply: string) => Promise<void>;
+  // Saves the answers of a survey in the queue (the caller then advances its queue). Without it a survey shows as an
+  // ordinary message.
+  onAnswerSurvey?: (id: string, answers: SurveyAnswer[]) => Promise<void>;
   labels: AnnouncementGateLabels;
 }
 
@@ -104,7 +115,8 @@ export interface AnnouncementGateProps {
 // submission-summary card). Deliberately has no dismiss path at all: no close
 // button, no Escape handler, no backdrop click - the whole point is that it
 // cannot be dismissed without responding.
-export function AnnouncementGate({ queue, onRespond, labels: t }: AnnouncementGateProps) {
+export function AnnouncementGate({ queue, onRespond, onAnswerSurvey, labels: t }: AnnouncementGateProps) {
+  const surveyText = useUiText(SURVEY_TEXT);
   const [reply, setReply] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -122,12 +134,12 @@ export function AnnouncementGate({ queue, onRespond, labels: t }: AnnouncementGa
     if (!currentId) return;
     const gate = gateRef.current;
     if (gate && !gate.contains(document.activeElement)) {
-      (gate.querySelector<HTMLElement>('textarea') ?? actionRef.current)?.focus();
+      (gate.querySelector<HTMLElement>('textarea, input') ?? actionRef.current)?.focus();
     }
     const keepInside = (e: FocusEvent) => {
       const g = gateRef.current;
       if (g && e.target instanceof Node && !g.contains(e.target)) {
-        (g.querySelector<HTMLElement>('textarea') ?? actionRef.current)?.focus();
+        (g.querySelector<HTMLElement>('textarea, input') ?? actionRef.current)?.focus();
       }
     };
     document.addEventListener('focusin', keepInside);
@@ -155,6 +167,7 @@ export function AnnouncementGate({ queue, onRespond, labels: t }: AnnouncementGa
   }
 
   const sender = current.sender_name ?? t.defaultSender;
+  const survey = onAnswerSurvey && current.survey ? current.survey : null;
 
   return (
     // Scroll on the BACKDROP, not the card: centring a taller-than-viewport
@@ -264,7 +277,15 @@ export function AnnouncementGate({ queue, onRespond, labels: t }: AnnouncementGa
             {/* whitespace-pre-wrap so the sender's own line breaks survive */}
             <p className="text-sm text-gray-700 dark:text-gray-200 whitespace-pre-wrap mb-5">{current.message}</p>
 
-            {current.requires_reply && (
+            {survey && (
+              // Keyed by the item: the next survey in the queue starts with its own empty answers.
+              <div className="mb-1">
+                <SurveyForm key={current.id} questions={survey.questions} myAnswers={survey.my_answers} fullWidthButton
+                  onSubmit={(answers) => onAnswerSurvey!(current.id, answers)} />
+              </div>
+            )}
+
+            {!survey && current.requires_reply && (
               <div className="mb-4">
                 <label htmlFor={`${id}-reply`} className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                   {t.replyLabel}<span className="text-red-500 ml-0.5">*</span>
@@ -285,16 +306,16 @@ export function AnnouncementGate({ queue, onRespond, labels: t }: AnnouncementGa
               </div>
             )}
 
-            {error && <p className="mb-3 text-sm" style={{ color: 'var(--premium-red)' }}>{error}</p>}
+            {!survey && error && <p className="mb-3 text-sm" style={{ color: 'var(--premium-red)' }}>{error}</p>}
 
-            <button type="button"
+            {!survey && <button type="button"
               ref={actionRef}
               onClick={submit}
               disabled={sending}
               className="btn-primary w-full py-2.5 text-sm disabled:opacity-60"
             >
               {sending ? t.sending : current.requires_reply ? t.sendReply : t.gotIt}
-            </button>
+            </button>}
 
             {/* Amber and boxed: "you cannot leave yet" is a standing
                 condition, which is what the amber channel means everywhere
@@ -305,7 +326,7 @@ export function AnnouncementGate({ queue, onRespond, labels: t }: AnnouncementGa
             >
               <FiAlertCircle size={15} className="shrink-0 mt-0.5" style={{ color: 'var(--premium-orange)' }} />
               <p className="text-xs text-gray-700 dark:text-gray-200">
-                {current.requires_reply ? t.needsReplyNotice : t.confirmReadNotice}
+                {survey ? t.surveyNotice ?? surveyText.surveyNotice : current.requires_reply ? t.needsReplyNotice : t.confirmReadNotice}
                 {queue.length > 1 && t.waitingBehind(queue.length - 1)}
               </p>
             </div>
