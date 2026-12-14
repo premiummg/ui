@@ -35,6 +35,11 @@ export const DEFAULT_LABELS: { en: RipplingImportModalLabels; fr: RipplingImport
   } as Record<string, string>,
     inactiveHint: 'Not active in Rippling',
     create: (n: number) => `Create ${n} employee${n === 1 ? '' : 's'}`,
+    missingHint: (m: { people: boolean; role: boolean; division: boolean; manager: boolean }) => {
+      const items = [m.people && 'at least one worker', m.role && 'a role', m.division && 'a division', m.manager && 'a manager'].filter(Boolean) as string[];
+      const list = items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : items[0] ?? '';
+      return `To create them, choose ${list}.`;
+    },
     creating: 'Creating the accounts…',
     close: 'Close',
     done: 'Done',
@@ -79,6 +84,11 @@ export const DEFAULT_LABELS: { en: RipplingImportModalLabels; fr: RipplingImport
   },
     inactiveHint: 'Inactif dans Rippling',
     create: (n: number) => `Créer ${n} employé(s)`,
+    missingHint: (m: { people: boolean; role: boolean; division: boolean; manager: boolean }) => {
+      const items = [m.people && 'au moins un employé', m.role && 'un rôle', m.division && 'une division', m.manager && 'un gestionnaire'].filter(Boolean) as string[];
+      const list = items.length > 1 ? `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}` : items[0] ?? '';
+      return `Pour les créer, choisissez ${list}.`;
+    },
     creating: 'Création des comptes…',
     close: 'Fermer',
     done: 'Terminé',

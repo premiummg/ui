@@ -49,6 +49,8 @@ export interface RipplingImportModalLabels {
   tempPasswordsHeading: string;
   copyPasswords: string;
   copiedPasswords: string;
+  // Under the Create button while it is off: what is still to choose.
+  missingHint: (missing: { people: boolean; role: boolean; division: boolean; manager: boolean }) => string;
 }
 
 export interface RipplingImportApplyPayload {
@@ -132,7 +134,13 @@ export function RipplingImportModal({
   const candidateIds = useMemo(() => candidates.map((c) => c.worker_id), [candidates]);
   const allSelected = candidates.length > 0 && candidates.every((c) => selection.selected.has(c.worker_id));
   const managerRequired = !managerOptionalRoles.includes(role);
-  const ready = selection.selected.size > 0 && !!role && !!divisionId && (!managerRequired || !!managerId);
+  const missing = {
+    people: selection.selected.size === 0,
+    role: !role,
+    division: !divisionId,
+    manager: managerRequired && !managerId,
+  };
+  const ready = !missing.people && !missing.role && !missing.division && !missing.manager;
 
   async function handleCreate() {
     if (!ready) return;
@@ -288,6 +296,9 @@ export function RipplingImportModal({
                 {t.close}
               </Button>
             </div>
+            {candidates.length > 0 && !ready && !creating && (
+              <p role="status" className="mt-2 text-sm text-amber-600 dark:text-amber-400">{t.missingHint(missing)}</p>
+            )}
           </>
         )}
       </div>

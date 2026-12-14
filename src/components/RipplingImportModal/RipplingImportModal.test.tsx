@@ -25,6 +25,7 @@ const labels: RipplingImportModalLabels = {
   statusLabels: { HIRED: 'Hired, not started' },
   inactiveHint: 'Not active',
   create: (n) => `Create ${n}`,
+  missingHint: (m) => `Missing: ${Object.keys(m).filter((k) => m[k as keyof typeof m]).join(' ')}`,
   creating: 'Creating',
   close: 'Close',
   done: 'Done',
@@ -81,12 +82,15 @@ describe('RipplingImportModal', () => {
     const props = renderModal();
     await screen.findByText('Ana Ruiz');
     expect((screen.getByLabelText(/^Role/) as HTMLSelectElement).value).toBe('worker');
+    expect(screen.getByText('Missing: division manager')).toBeInTheDocument();
 
     await userEvent.selectOptions(screen.getByLabelText(/^Division/), 'd1');
     expect(screen.getByRole('button', { name: 'Create 1' })).toBeDisabled();
+    expect(screen.getByText('Missing: manager')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('manager picker'), 'mgr-1');
     const create = screen.getByRole('button', { name: 'Create 1' });
     expect(create).toBeEnabled();
+    expect(screen.queryByText(/^Missing:/)).not.toBeInTheDocument();
 
     await userEvent.click(create);
     await waitFor(() => expect(props.onApply).toHaveBeenCalledWith({ worker_ids: ['w1'], role: 'worker', division_id: 'd1', manager_id: 'mgr-1' }));
