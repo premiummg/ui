@@ -198,6 +198,10 @@ export type { StatCardProps, StatCardTone } from './components/StatCard';
 export { NavTile } from './components/NavTile';
 export type { NavTileProps } from './components/NavTile';
 
+// The user guide at /docs: its two pages, the blocks of a topic, and the sections a reader may read.
+export { DocBlocks, GuideIndexScreen, GuideSectionScreen, resolveGuide } from './components/UserGuide';
+export type { DocBlocksProps, GuideIndexScreenProps, GuideSectionScreenProps, DocBlock, DocTopicText, DocSectionText, DocSection, VisibleSection, VisibleTopic } from './components/UserGuide';
+
 export { Reveal } from './components/Reveal';
 export type { RevealProps } from './components/Reveal';
 
