@@ -1,6 +1,7 @@
 import { FiX } from 'react-icons/fi';
 import { IconButton } from '../IconButton';
-import { useUiText } from '../../lib/i18n';
+import { format, parseISO } from 'date-fns';
+import { useUiText, useUiLocale } from '../../lib/i18n';
 
 // The history of one rate (hourly or DPSP): each rate with the date it starts, "since the beginning" for the entry
 // that covers every past day, and a button to remove one. While it loads, or if it could not be read, it says so:
@@ -54,7 +55,9 @@ export function RateHistoryList<R extends RateHistoryEntry>({
   title, emptyText, rates, loading, failed, onRemove, keepSoleBeginning = true, labels, className = 'mt-3',
 }: RateHistoryListProps<R>) {
   const t = { ...useUiText(TEXT), ...labels };
-  const since = (from: string) => (from <= BEGINNING ? t.sinceTheBeginning : from);
+  const locale = useUiLocale();
+  // The date as people read it in their language, like the date picker shows it: "Oct 5, 2026", "5 oct. 2026".
+  const since = (from: string) => (from <= BEGINNING ? t.sinceTheBeginning : format(parseISO(from.slice(0, 10)), 'PP', { locale }));
   return (
     <div className={className}>
       <p className="font-heading text-xs font-bold uppercase tracking-wider text-gray-400">{title}</p>

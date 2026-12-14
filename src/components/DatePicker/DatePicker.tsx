@@ -192,7 +192,8 @@ export function DatePicker({
         `}
       >
         <span className={`truncate ${selected ? 'text-gray-900 dark:text-gray-100' : 'text-gray-400 dark:text-gray-500'}`}>
-          {selected ? format(selected, 'MMM d, yyyy', { locale }) : placeholder}
+          {/* PP: the locale's own order, "Oct 5, 2026" in English and "5 oct. 2026" in French. */}
+          {selected ? format(selected, 'PP', { locale }) : placeholder}
         </span>
         <span className="flex items-center gap-1 text-gray-400 dark:text-gray-500 shrink-0">
           {/* Room for the clear button, which sits over this corner as a button of its own: a button inside a button

@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { RateHistoryList } from './RateHistoryList';
 import { MoneyInput } from './MoneyInput';
+import { UiLangProvider } from '../../lib/i18n';
 
 const base = { title: 'Hourly rate history', emptyText: 'No hourly rate yet', onRemove: () => {} };
 
@@ -15,6 +16,15 @@ describe('RateHistoryList', () => {
     expect(screen.getByText('$27.50')).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: 'Remove this rate' })[1]);
     expect(onRemove).toHaveBeenCalledWith(rates[1]);
+  });
+
+  test('writes each start date as people read it in their language', () => {
+    const rates = [{ id: 2, rate: 28, effective_from: '2026-10-05' }];
+    const { unmount } = render(<RateHistoryList {...base} rates={rates} />);
+    expect(screen.getByText('· Oct 5, 2026')).toBeInTheDocument();
+    unmount();
+    render(<UiLangProvider lang="fr"><RateHistoryList {...base} rates={rates} /></UiLangProvider>);
+    expect(screen.getByText('· 5 oct. 2026')).toBeInTheDocument();
   });
 
   test('the sole rate since the beginning is kept unless asked otherwise', () => {

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DatePicker } from './DatePicker';
+import { UiLangProvider } from '../../lib/i18n';
 
 describe('DatePicker', () => {
   test('shows the placeholder with no value, and the formatted date with one', () => {
@@ -9,6 +10,11 @@ describe('DatePicker', () => {
     expect(screen.getByText('Pick a date')).toBeInTheDocument();
     rerender(<DatePicker value="2026-03-15" onChange={() => {}} />);
     expect(screen.getByText('Mar 15, 2026')).toBeInTheDocument();
+  });
+
+  test('in French the day comes before the month', () => {
+    render(<UiLangProvider lang="fr"><DatePicker value="2026-12-10" onChange={() => {}} /></UiLangProvider>);
+    expect(screen.getByText('10 déc. 2026')).toBeInTheDocument();
   });
 
   test('clicking the trigger opens the calendar, showing the month/year header', async () => {
