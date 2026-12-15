@@ -1,4 +1,4 @@
-import { ReactNode, RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { ReactNode, RefObject, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FiImage, FiLink, FiYoutube } from 'react-icons/fi';
 import { parseYouTubeId } from './richTextYouTube';
@@ -233,6 +233,7 @@ function Swatches({ colors, active, onPick, label, indicator }: {
 // so this always fires first regardless of mount order, closing just this
 // modal instead of the editor underneath it.
 function YouTubeModal({ onInsert, onClose }: { onInsert: (videoId: string) => void; onClose: () => void }) {
+  const urlId = useId();
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -271,7 +272,9 @@ function YouTubeModal({ onInsert, onClose }: { onInsert: (videoId: string) => vo
         <h3 className="mb-4 font-heading text-base font-semibold text-gray-900 dark:text-gray-100">
           Insert a YouTube video
         </h3>
+        <label htmlFor={urlId} className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">YouTube address</label>
         <input
+          id={urlId}
           ref={inputRef}
           value={url}
           onChange={(e) => { setUrl(e.target.value); setError(''); }}
@@ -324,6 +327,7 @@ function LinkModal({ initialText, onInsert, onClose }: {
   const [text, setText] = useState(initialText);
   const [error, setError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const fieldId = useId();
   const pressedOverlay = useRef(false);
 
   useEffect(() => { inputRef.current?.focus(); }, []);
@@ -360,8 +364,9 @@ function LinkModal({ initialText, onInsert, onClose }: {
     >
       <div className="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-6 shadow-xl dark:border-white/10 dark:bg-(--premium-dark-grey)">
         <h3 className="mb-4 font-heading text-base font-semibold text-gray-900 dark:text-gray-100">Insert a link</h3>
-        <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">Web address</label>
+        <label htmlFor={`${fieldId}-url`} className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">Web address</label>
         <input
+          id={`${fieldId}-url`}
           ref={inputRef}
           value={url}
           onChange={(e) => { setUrl(e.target.value); setError(''); }}
@@ -369,8 +374,8 @@ function LinkModal({ initialText, onInsert, onClose }: {
           placeholder="https://premiummg.ca"
           className="input-field"
         />
-        <label className="mb-1 mt-3 block text-xs font-medium text-gray-600 dark:text-gray-300">Text to show (optional)</label>
-        <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onEnter} placeholder="Brand Guideline" className="input-field" />
+        <label htmlFor={`${fieldId}-text`} className="mb-1 mt-3 block text-xs font-medium text-gray-600 dark:text-gray-300">Text to show (optional)</label>
+        <input id={`${fieldId}-text`} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onEnter} placeholder="Brand Guideline" className="input-field" />
         {error && <p className="mt-1.5 text-xs text-red-500">{error}</p>}
         <div className="mt-4 flex gap-2">
           <button type="button" onClick={submit} className="btn-primary flex-1 py-2.5 text-sm">Insert</button>
@@ -462,6 +467,8 @@ export function RichTextToolbar({
           </ToolBtn>
           <Sep />
           <select
+            aria-label="Text size"
+            title="Text size"
             onMouseDown={(e) => e.stopPropagation()}
             onChange={(e) => { exec('fontSize', e.target.value); e.target.value = ''; }}
             defaultValue=""

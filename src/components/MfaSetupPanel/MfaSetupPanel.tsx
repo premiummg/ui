@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { FiShield, FiSmartphone, FiCheckCircle } from 'react-icons/fi';
 import { FieldGroup } from '../FieldGroup';
 import { StatusBadge } from '../StatusBadge';
@@ -67,6 +67,7 @@ export function MfaSetupPanel({ labels: t, enabled, mandatory, onStartSetup, onC
   const [qrCode, setQrCode] = useState('');
   const [secret, setSecret] = useState('');
   const [code, setCode] = useState('');
+  const codeId = useId();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [confirmDisable, setConfirmDisable] = useState(false);
@@ -233,8 +234,9 @@ export function MfaSetupPanel({ labels: t, enabled, mandatory, onStartSetup, onC
             </div>
             <div>
               <p className="pmg-eyebrow text-gray-400 dark:text-gray-500 mb-1">{t.step2}</p>
-              <label className="block text-sm text-gray-700 dark:text-gray-200 mb-1.5">{t.enterCode}</label>
+              <label htmlFor={codeId} className="block text-sm text-gray-700 dark:text-gray-200 mb-1.5">{t.enterCode}</label>
               <input
+                id={codeId}
                 type="text"
                 inputMode="numeric"
                 maxLength={6}

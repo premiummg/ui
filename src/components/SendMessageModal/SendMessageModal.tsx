@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useId, useState, FormEvent } from 'react';
 import { Modal } from '../Modal';
 import { FormLabel } from '../FormLabel';
 import { Avatar } from '../Avatar';
@@ -128,6 +128,8 @@ function ReplyModeOption({ selected, onSelect, title, description }: {
 export function SendMessageModal({ recipientIds, recipientNames, onClose, onSend, onSent, onChangeRecipients, labels, images, allowResponseRequest = true }: SendMessageModalProps) {
   const t: SendMessageModalLabels = { ...useUiText(DEFAULT_LABELS), ...labels };
   const { toast } = useToast();
+  // The visible labels name their fields: without the link, a screen reader announced both as a bare text box.
+  const fieldId = useId();
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [requiresReply, setRequiresReply] = useState(false);
@@ -182,8 +184,9 @@ export function SendMessageModal({ recipientIds, recipientNames, onClose, onSend
         </div>
 
         <div>
-          <FormLabel text={t.titleLabel} />
+          <FormLabel text={t.titleLabel} htmlFor={`${fieldId}-title`} />
           <input
+            id={`${fieldId}-title`}
             value={title}
             onChange={e => setTitle(e.target.value)}
             maxLength={TITLE_MAX}
@@ -195,8 +198,9 @@ export function SendMessageModal({ recipientIds, recipientNames, onClose, onSend
         </div>
 
         <div>
-          <FormLabel text={t.messageLabel} />
+          <FormLabel text={t.messageLabel} htmlFor={`${fieldId}-message`} />
           <textarea
+            id={`${fieldId}-message`}
             value={message}
             onChange={e => setMessage(e.target.value)}
             rows={5}

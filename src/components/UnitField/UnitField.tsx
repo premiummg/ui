@@ -24,6 +24,10 @@ export interface UnitFieldProps {
   typeLabel?: string;
   backLabel?: string;
   otherLabel?: string;
+  // Who the field is: the id a <label htmlFor> of the page points at (it goes on the list and, after Other..., on the
+  // box typed in), or a name of its own when there is no visible label to point (a row of a table under its header).
+  id?: string;
+  ariaLabel?: string;
 }
 
 // A <select> that also accepts a value outside its own list: picking "Other…"
@@ -36,7 +40,7 @@ const TEXT = {
 
 export function UnitField({
   value, onChange, className, disabled, options = DEFAULT_UNIT_OPTIONS, capitalize = true,
-  typeLabel: typeIn, backLabel: backIn, otherLabel: otherIn,
+  typeLabel: typeIn, backLabel: backIn, otherLabel: otherIn, id, ariaLabel,
 }: UnitFieldProps) {
   const tx = useUiText(TEXT);
   const typeLabel = typeIn ?? tx.type, backLabel = backIn ?? tx.back, otherLabel = otherIn ?? tx.other;
@@ -48,6 +52,8 @@ export function UnitField({
     return (
       <div className="flex gap-1 items-center">
         <input
+          id={id}
+          aria-label={ariaLabel}
           autoFocus
           value={value}
           onChange={e => onChange(e.target.value)}
@@ -59,6 +65,7 @@ export function UnitField({
           type="button"
           onClick={() => { setJustPickedOther(false); onChange(options[0] ?? ''); }}
           title={backLabel}
+          aria-label={backLabel}
           disabled={disabled}
           className="shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
@@ -70,6 +77,8 @@ export function UnitField({
 
   return (
     <select
+      id={id}
+      aria-label={ariaLabel}
       value={value}
       onChange={e => {
         if (e.target.value === OTHER_SENTINEL) { setJustPickedOther(true); onChange(''); }
