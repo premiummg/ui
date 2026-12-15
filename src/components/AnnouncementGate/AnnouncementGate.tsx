@@ -126,6 +126,15 @@ export function AnnouncementGate({ queue, onRespond, onAnswerSurvey, labels: t }
 
   const current = queue[0];
   const currentId = current?.id;
+  // A reply belongs to the message it was typed for. When the message on screen changes (the one answered elsewhere,
+  // in another tab, leaves the queue while this one is half typed), the box starts empty: it used to keep the text, and
+  // one Send put it on the next message.
+  const [replyFor, setReplyFor] = useState(currentId);
+  if (replyFor !== currentId) {
+    setReplyFor(currentId);
+    setReply('');
+    setError('');
+  }
   // The Tab trap below only works once the focus is inside. A message with a reply box got there through the box's
   // autoFocus; one that only asks to be acknowledged had nothing taking the focus, so it stayed on the page behind and
   // Tab, Enter and the keyboard went on working it. So: each message takes the focus (on its button when there is no

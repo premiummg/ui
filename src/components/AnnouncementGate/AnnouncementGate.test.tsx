@@ -143,6 +143,17 @@ describe('AnnouncementGate', () => {
     expect(onRespond).toHaveBeenCalledWith('1', 'all good');
   });
 
+  test('a half typed reply does not carry over to the next message when the one on screen changes', async () => {
+    const onRespond = vi.fn().mockResolvedValue(undefined);
+    const { rerender } = render(<AnnouncementGate queue={[item({ id: '1', requires_reply: true })]} onRespond={onRespond} labels={labels} />);
+    await userEvent.type(screen.getByLabelText(/Your reply/), 'yes, I worked them');
+    // Answered in another tab: the first message leaves the queue, the next one shows.
+    rerender(<AnnouncementGate queue={[item({ id: '2', title: 'Another question', requires_reply: true })]} onRespond={onRespond} labels={labels} />);
+    expect(screen.getByLabelText(/Your reply/)).toHaveValue('');
+    await userEvent.click(screen.getByText('Send reply'));
+    expect(onRespond).not.toHaveBeenCalled();
+  });
+
   test('a rejection with a message shows that message', async () => {
     const onRespond = vi.fn().mockRejectedValue(new Error('Network down'));
     render(<AnnouncementGate queue={[item({ requires_reply: false })]} onRespond={onRespond} labels={labels} />);
