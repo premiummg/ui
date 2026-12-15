@@ -5,6 +5,7 @@ import { FormLabel } from '../FormLabel';
 import { Button } from '../Button';
 import { useUiText } from '../../lib/i18n';
 import { DEFAULT_LABELS } from './defaultLabels';
+import { matchesSearch } from '../../lib/searchText';
 
 export interface RecipientPerson {
   id: string;
@@ -48,7 +49,7 @@ export function RecipientPickerModal({ people, onClose, onContinue, initialSelec
 
   const q = query.trim().toLowerCase();
   const visible = useMemo(
-    () => (q ? people.filter(p => `${p.name} ${p.sub ?? ''}`.toLowerCase().includes(q)) : people),
+    () => (q ? people.filter(p => matchesSearch(q, `${p.name} ${p.sub ?? ''}`)) : people),
     [people, q],
   );
   const allVisibleSelected = visible.length > 0 && visible.every(p => selected.has(p.id));

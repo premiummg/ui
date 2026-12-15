@@ -14,6 +14,7 @@ import { isPlainLeftClick } from '../../lib/linkClick';
 import { useUiText } from '../../lib/i18n';
 import { DocBlocks } from './DocBlocks';
 import type { VisibleSection } from './types';
+import { matchesSearch } from '../../lib/searchText';
 
 const TEXT = {
   en: {
@@ -69,7 +70,7 @@ export function GuideIndexScreen({ sections, basePath = '/docs', backTo = '/', b
   const q = query.trim().toLowerCase();
   const matches = q
     ? sections.flatMap((s) => s.topics
-      .filter((topic) => topic.text.title.toLowerCase().includes(q) || s.title.toLowerCase().includes(q))
+      .filter((topic) => matchesSearch(q, topic.text.title, s.title))
       .map((topic) => ({ section: s, topic })))
     : [];
 

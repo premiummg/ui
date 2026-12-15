@@ -6,6 +6,7 @@ import { TextButton } from '../TextButton';
 import { useToast } from '../Toaster';
 import { useUiText } from '../../lib/i18n';
 import { DEFAULT_LABELS } from './defaultLabels';
+import { foldForSearch, matchesSearch } from '../../lib/searchText';
 
 // A real Rippling account could grow into the thousands of workers, with no
 // pagination or virtualization in this list: rendering every match unbounded
@@ -86,9 +87,8 @@ export function RipplingLinkModal({
   const matches = useMemo(() => {
     if (!candidates) return [];
     const pool = onlyWorkerIds ? candidates.filter((c) => onlyWorkerIds.has(c.worker_id)) : candidates;
-    const q = search.trim().toLowerCase();
-    if (!q) return pool;
-    return pool.filter((c) => c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q));
+    if (!foldForSearch(search)) return pool;
+    return pool.filter((c) => matchesSearch(search, c.name, c.email));
   }, [candidates, search, onlyWorkerIds]);
   const shown = matches.slice(0, MAX_RESULTS);
   const hiddenCount = matches.length - shown.length;

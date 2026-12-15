@@ -11,6 +11,7 @@ import { SegmentedControl } from '../SegmentedControl';
 import { TextButton } from '../TextButton';
 import type { BroadcastInboxProps, BroadcastInboxStrings, BroadcastPage, BroadcastSide, BroadcastStatus } from './types';
 import { StatusPill, broadcastStatus, peopleOf } from './broadcastParts';
+import { matchesSearch } from '../../lib/searchText';
 
 export type { BroadcastInboxProps, BroadcastInboxStrings, BroadcastDetailProps } from './types';
 
@@ -356,11 +357,7 @@ function InboxOfOnePerson({
     const day = localDay(b.createdAt);
     if (from && day < from) return false;
     if (to && day > to) return false;
-    const q = query.trim().toLowerCase();
-    if (q) {
-      const haystack = [b.title, ...peopleOf(b, side).map((p) => p.name)].join(' ').toLowerCase();
-      if (!haystack.includes(q)) return false;
-    }
+    if (!matchesSearch(query, [b.title, ...peopleOf(b, side).map((p) => p.name)].join(' '))) return false;
     return true;
   }
 

@@ -12,6 +12,7 @@ import { FieldError } from '../FieldError';
 import { Avatar } from '../Avatar';
 import { uniqueEntities, uniqueValues } from '../../lib/filters';
 import { useUiText } from '../../lib/i18n';
+import { matchesSearch } from '../../lib/searchText';
 
 // The Premium accounts that exist in other apps but not in this one yet: searchable, filtered by app, division and
 // company, each with the apps it is in and an Activate button, and a selection to activate several at once. What
@@ -131,7 +132,7 @@ export function UnlinkedAccountsModal<A extends UnlinkedAccount>({
       // A plain word matches the name and the part of the email before the @: matching the domain would let a
       // name search match everyone of the same company. A query with an @ matches the whole address.
       const email = q.includes('@') ? a.email : (a.email || '').split('@')[0];
-      if (q && !`${a.name} ${email}`.toLowerCase().includes(q)) return false;
+      if (q && !matchesSearch(q, `${a.name} ${email}`)) return false;
       if (appFilter.length && !appsOf(a).some((x) => appFilter.includes(x))) return false;
       if (divisionFilter.length && !divisionsOf(a).some((d) => divisionFilter.includes(d.id))) return false;
       if (companyFilter.length && !companiesOf(a).some((c) => companyFilter.includes(c.id))) return false;

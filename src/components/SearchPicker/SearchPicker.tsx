@@ -3,6 +3,7 @@ import { FiSearch, FiX } from 'react-icons/fi';
 import { usePopover } from '../../hooks/usePopover';
 import { POPOVER_PANEL } from '../../lib/popoverPanel';
 import { useUiText } from '../../lib/i18n';
+import { matchesSearch } from '../../lib/searchText';
 
 export interface PickerItem {
   id: string;
@@ -60,7 +61,7 @@ export function SearchPicker({ groups, placeholder, emptyText: emptyIn, clearLab
     () => groups
       .map(g => ({
         ...g,
-        items: q ? g.items.filter(i => `${i.label} ${i.sub ?? ''}`.toLowerCase().includes(q)) : g.items,
+        items: q ? g.items.filter(i => matchesSearch(q, `${i.label} ${i.sub ?? ''}`)) : g.items,
       }))
       .filter(g => g.items.length > 0),
     [groups, q],

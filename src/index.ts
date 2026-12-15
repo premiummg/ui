@@ -417,6 +417,8 @@ export { useDragReorder, moveItem } from './hooks/useDragReorder';
 export { nameParts } from './lib/names';
 export type { NamedPerson } from './lib/names';
 export { photoSrc } from './lib/photo';
+// How a search box compares text: accents, case and extra spaces do not matter.
+export { foldForSearch, matchesSearch } from './lib/searchText';
 export { downloadBlob } from './lib/download';
 
 export { importedHeaderSet, resolveImportRow, diffForImportUpdate, runMultiPassImport } from './lib/bulkImport';
