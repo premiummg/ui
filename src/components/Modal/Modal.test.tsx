@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Modal } from './Modal';
 import { usePopover } from '../../hooks/usePopover';
 
@@ -105,6 +106,29 @@ describe('Modal', () => {
     expect(screen.getByRole('button', { name: 'first' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     expect(opener).toHaveFocus();
+  });
+
+  // The link dialog of the editor, a time picker: opened from inside the modal, drawn at the end of the page. The modal
+  // used to pull the focus back to its own first field on the first Tab, so they could not be filled in by keyboard.
+  test('Tab goes round inside a layer drawn over the modal, not back to the modal', async () => {
+    function Layer() {
+      return createPortal(
+        <div data-pmg-layer="">
+          <input aria-label="Web address" />
+          <input aria-label="Text to show" />
+          <button>Insert</button>
+        </div>,
+        document.body,
+      );
+    }
+    render(<Modal onClose={() => {}} showClose={false}><button>save</button><Layer /></Modal>);
+    screen.getByLabelText('Web address').focus();
+    await userEvent.tab();
+    expect(screen.getByLabelText('Text to show')).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Insert' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByLabelText('Web address')).toHaveFocus();
   });
 
   test('only the top modal answers Escape', async () => {

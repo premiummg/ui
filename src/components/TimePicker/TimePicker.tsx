@@ -460,6 +460,7 @@ export function TimePicker({
 
       {open && pos && createPortal(
         <div
+          data-pmg-layer=""
           ref={panelRef}
           role="dialog"
           aria-label={tx.panel}

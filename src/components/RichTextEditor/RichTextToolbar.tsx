@@ -264,6 +264,7 @@ function YouTubeModal({ onInsert, onClose }: { onInsert: (videoId: string) => vo
 
   return createPortal(
     <div
+      data-pmg-layer=""
       className="fixed inset-0 z-1100 flex items-center justify-center bg-black/40 p-4 dark:bg-black/60"
       onMouseDown={(e) => { pressedOverlay.current = e.target === e.currentTarget; }}
       onClick={(e) => { if (e.target === e.currentTarget && pressedOverlay.current) onClose(); }}
@@ -358,6 +359,7 @@ function LinkModal({ initialText, onInsert, onClose }: {
 
   return createPortal(
     <div
+      data-pmg-layer=""
       className="fixed inset-0 z-1100 flex items-center justify-center bg-black/40 p-4 dark:bg-black/60"
       onMouseDown={(e) => { pressedOverlay.current = e.target === e.currentTarget; }}
       onClick={(e) => { if (e.target === e.currentTarget && pressedOverlay.current) onClose(); }}

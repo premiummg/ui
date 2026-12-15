@@ -47,6 +47,12 @@ const isTopModal = (panel: HTMLElement | null): boolean => {
   return !!panel && all[all.length - 1] === panel;
 };
 
+// A layer opened from inside a modal but drawn at the end of the page, over it (the link and YouTube dialogs of the text
+// editor, its full screen view, the panel of a time picker), carries this attribute. While the focus is in one, Tab goes
+// round inside that layer: the modal used to see the focus outside its panel and pull it back to its first field, so
+// with the keyboard those layers could not be filled in nor their Insert reached.
+const LAYER_ATTRIBUTE = 'data-pmg-layer';
+
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // While any modal is open the page behind it must not scroll with the finger or the wheel (on a phone, dragging in or
@@ -99,15 +105,18 @@ export function Modal({ onClose, eyebrow, showClose = true, closeDisabled, close
         return;
       }
       if (e.key !== 'Tab' || !panel) return;
-      // Tab and Shift+Tab wrap around inside the panel instead of leaving it for the page behind.
-      const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (items.length === 0) { e.preventDefault(); panel.focus(); return; }
+      // Tab and Shift+Tab wrap around inside the panel instead of leaving it for the page behind, or inside the layer
+      // over it that has the focus (LAYER_ATTRIBUTE).
+      const active = document.activeElement;
+      const layer = active instanceof Element ? active.closest<HTMLElement>(`[${LAYER_ATTRIBUTE}]`) : null;
+      const scope = layer && !panel.contains(layer) ? layer : panel;
+      const items = Array.from(scope.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (items.length === 0) { e.preventDefault(); scope.focus(); return; }
       const first = items[0];
       const last = items[items.length - 1];
-      const active = document.activeElement;
-      if (e.shiftKey && (active === first || active === panel)) { e.preventDefault(); last.focus(); }
+      if (e.shiftKey && (active === first || active === scope)) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
-      else if (!panel.contains(active)) { e.preventDefault(); first.focus(); }
+      else if (!scope.contains(active)) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKey);
     return () => {

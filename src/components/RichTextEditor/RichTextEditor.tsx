@@ -380,7 +380,7 @@ function RichTextFullEditor({ title, initialHtml, onSave, onClose }: {
   }, [onClose]);
 
   return createPortal(
-    <div className="fixed inset-0 z-1050 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm dark:bg-black/60">
+    <div data-pmg-layer="" className="fixed inset-0 z-1050 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm dark:bg-black/60">
       <div className="flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl dark:border-white/10 dark:bg-(--premium-dark-grey)">
         <div className="shrink-0 border-b border-gray-200 px-5 py-3 dark:border-white/10">
           <h3 className="font-heading text-base font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
