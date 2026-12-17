@@ -57,6 +57,8 @@ export function StatusPill({
   currentUserId: string | undefined;
   strings: BroadcastInboxStrings;
 }) {
+  // A status only means something when the message asked for a reply: anything else is just read or not (its dot).
+  if (!broadcast.requiresReply) return null;
   const status = broadcastStatus(broadcast, side, currentUserId);
   // Feedback is not something to answer: it is not stamped "answered" just because
   // nobody was asked to reply. Closed, and the back and forth of a reply, still show.
@@ -156,7 +158,7 @@ export function RecipientChips({
           >
             {r.participant.name}
           </button>
-          {r.respondedAt ? (
+          {!broadcast.requiresReply ? null : r.respondedAt ? (
             <Pill tone="green" icon={<FiCheck size={11} />}>{strings.replied}</Pill>
           ) : r.openedAt ? (
             <Pill tone="gray" icon={<FiCheck size={11} />}>{strings.readNoReply}</Pill>

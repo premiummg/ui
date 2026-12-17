@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { PageHeader } from '../PageHeader';
 import { BroadcastInbox } from './BroadcastInbox';
 import { BroadcastDetail } from './BroadcastDetail';
+import { ChatScreen } from '../Chats/ChatScreen';
 import type { BroadcastDataProps, BroadcastInboxProps } from './types';
 
 export interface MessagesScreenProps extends BroadcastDataProps {
@@ -11,8 +12,11 @@ export interface MessagesScreenProps extends BroadcastDataProps {
   onBack: () => void;
   // The conversation open on screen, from the route. Omit for the inbox.
   broadcastId?: string;
-  // Routes: open a conversation, return to the list.
+  // The chat open on screen, from the route (with `chats`).
+  chatId?: string;
+  // Routes: open a conversation or a chat, return to the list.
   onOpen: (broadcastId: string) => void;
+  onOpenChat?: (chatId: string) => void;
   onBackToList: () => void;
   onCompose?: () => void;
   showFeedback?: BroadcastInboxProps['showFeedback'];
@@ -30,7 +34,9 @@ export function MessagesScreen({
   backLabel,
   onBack,
   broadcastId,
+  chatId,
   onOpen,
+  onOpenChat,
   onBackToList,
   onCompose,
   showFeedback,
@@ -45,10 +51,22 @@ export function MessagesScreen({
       </PageHeader>
       <div className="pmg-stripe h-0.75 mb-5" />
       {children}
-      {broadcastId ? (
+      {chatId && data.chats ? (
+        <ChatScreen
+          chatId={chatId}
+          onBack={onBackToList}
+          chats={data.chats}
+          currentUserId={data.currentUserId}
+          threadStrings={data.strings}
+          getAttachmentUrl={data.getAttachmentUrl}
+          onAuthorClick={data.onAuthorClick}
+          pollIntervalMs={data.pollIntervalMs}
+          pausePolling={data.pausePolling}
+        />
+      ) : broadcastId ? (
         <BroadcastDetail {...data} broadcastId={broadcastId} onBack={onBackToList} />
       ) : (
-        <BroadcastInbox {...data} dateLocale={dateLocale} onOpen={onOpen} onCompose={onCompose} showFeedback={showFeedback} />
+        <BroadcastInbox {...data} dateLocale={dateLocale} onOpen={onOpen} onOpenChat={onOpenChat} onCompose={onCompose} showFeedback={showFeedback} />
       )}
     </div>
   );

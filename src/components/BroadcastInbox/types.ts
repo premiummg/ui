@@ -1,10 +1,13 @@
 import type { DatePickerProps } from '../DatePicker';
 import type { ConversationThreadStrings } from '../ConversationThread/ConversationThread';
 import type { ChatBroadcast, ChatMessage } from '../ConversationThread/types';
+import type { ChatsProps } from '../Chats/types';
 
 export interface BroadcastInboxStrings extends ConversationThreadStrings {
   sentTabLabel: string;
   receivedTabLabel: string;
+  // With chats: the tab that holds the announcements (Sent and Received inside it).
+  announcementsTabLabel?: string;
   // Only needed when the inbox is given `showFeedback`.
   feedbackTabLabel?: string;
   // Name of the dot beside a conversation with something new in it (read by screen readers and shown on hover).
@@ -124,12 +127,18 @@ export interface BroadcastDataProps {
   // Return true while polling should wait (an app that was told "too many requests" says so here). The regular
   // checks skip their turn; the next one after it returns false runs as usual.
   pausePolling?: () => boolean;
+  // Turns on chats: a Chats tab first (and Other chats with fetchOtherChats), a New chat button, and the screen of one
+  // chat. Without it the page is announcements only, as before.
+  chats?: ChatsProps;
 }
 
 export interface BroadcastInboxProps extends BroadcastDataProps {
   // Opens one conversation on its own screen - the app routes to
   // BroadcastDetail for that id.
   onOpen: (broadcastId: string) => void;
+  // Opens one chat on its own screen (with `chats`).
+  onOpenChat?: (chatId: string) => void;
+  // "New announcement" (with `chats`) or "New message" (without): the app's own compose.
   onCompose?: () => void;
   // Adds a Feedback tab (broadcasts flagged isFeedback) and keeps those out of
   // Sent and Received. For the people who read the app's feedback.

@@ -317,9 +317,11 @@ export function ConversationThread({
         <>
           {/* A failed check keeps the messages already loaded and says so above them. */}
           {error && <p className="py-2 text-center text-xs" style={{ color: 'var(--premium-red)' }}>{strings.loadError}</p>}
-          {messages.map((m) => (
+          {messages.map((m) => (m.systemText ? (
+            <p key={m.id} className="py-0.5 text-center text-xs text-gray-500 dark:text-gray-400">{m.systemText}</p>
+          ) : (
             <MessageBubble key={m.id} message={m} mine={m.authorId === currentUserId} strings={strings} onAuthorClick={onAuthorClick} getAttachmentUrl={getAttachmentUrl} />
-          ))}
+          )))}
         </>
       )}
       {disabled ? (

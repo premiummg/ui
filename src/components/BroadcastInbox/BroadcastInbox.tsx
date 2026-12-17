@@ -12,6 +12,11 @@ import { TextButton } from '../TextButton';
 import type { BroadcastInboxProps, BroadcastInboxStrings, BroadcastPage, BroadcastSide, BroadcastStatus } from './types';
 import { StatusPill, broadcastStatus, peopleOf } from './broadcastParts';
 import { matchesSearch } from '../../lib/searchText';
+import { ChatList, ChatRow } from '../Chats/ChatList';
+import { chatTitle, type ChatSummary } from '../Chats/types';
+import { NewChatModal } from '../Chats/NewChatModal';
+import { useChatList } from '../Chats/useChatList';
+import type { ImageAttachmentPickerStrings } from '../ImageAttachments/ImageAttachments';
 
 export type { BroadcastInboxProps, BroadcastInboxStrings, BroadcastDetailProps } from './types';
 
@@ -91,10 +96,12 @@ function BroadcastRow({
 // The Sent/Received inbox: a compact list with search and filters. Opening a
 // conversation hands off to BroadcastDetail through onOpen. All filtering runs
 // on the lists already loaded, so there are no extra requests per keystroke.
-type InboxView = BroadcastSide | 'unread' | 'feedback' | 'divisionSent';
+type InboxView = BroadcastSide | 'unread' | 'feedback' | 'divisionSent' | 'chats' | 'otherChats';
 // The tab the inbox was last on, kept outside the component because the component is unmounted while a
 // conversation is open. It belongs to the person: somebody else signing in on the same screen starts on the default.
-let lastInbox: { user: string | undefined; view: InboxView } | null = null;
+// With chats, Chats and Announcements each split into Sent and Received: the side last chosen in each is kept too.
+type Side = 'sent' | 'received';
+let lastInbox: { user: string | undefined; view: InboxView; chatSide?: Side; announcementSide?: Side } | null = null;
 // For tests: start the next inbox on its default tab.
 export function forgetInboxView(): void {
   lastInbox = null;
@@ -120,6 +127,8 @@ const BADGE_CAP = 99;
 const defaultListCount = (n: number, total?: number) =>
   total !== undefined && total > n ? `${n} of ${total} conversations` : `${n} ${n === 1 ? 'conversation' : 'conversations'}`;
 const capBadge = (n: number) => (n > BADGE_CAP ? `${BADGE_CAP}+` : String(n));
+// When a conversation last moved: its latest reply, or when it was sent.
+const lastActivity = (b: ChatBroadcast) => b.messages.reduce((latest, m) => (m.createdAt > latest ? m.createdAt : latest), b.createdAt);
 
 // Each person gets an inbox of their own: when the person signed in changes while the inbox stays on screen (a sign out
 // and sign in, another tab), it starts empty instead of keeping the lists, cursors and older pages of the one before.
@@ -137,31 +146,60 @@ function InboxOfOnePerson({
   canSendMessages,
   canManageBroadcast,
   onOpen,
+  onOpenChat,
   onCompose,
   showFeedback = false,
   strings,
   dateLocale,
   pollIntervalMs = 15_000,
   pausePolling,
+  chats,
+  getAttachmentUrl,
 }: BroadcastInboxProps) {
   const canReadSent = canSendMessages && !!fetchSent;
   const canReadDivisionSent = !!fetchDivisionSent;
+  const hasChats = !!chats;
+  const canReadOtherChats = !!chats?.fetchOtherChats;
+  const defaultView: InboxView = hasChats ? 'chats' : canReadSent ? 'sent' : 'received';
+  const isAvailable = (v: InboxView) =>
+    v === 'sent' ? canReadSent : v === 'feedback' ? showFeedback : v === 'divisionSent' ? canReadDivisionSent
+      : v === 'chats' ? hasChats : v === 'otherChats' ? canReadOtherChats : true;
   // Sent, Received, Other sent, or every conversation with something new from Sent/Received. Opening a conversation
   // takes the inbox off the screen, so the tab it was on is remembered for when the person comes back to the list.
   const [view, setViewState] = useState<InboxView>(() => {
     const back = lastInbox && lastInbox.user === currentUserId ? lastInbox.view : null;
-    const available = back === 'sent' ? canReadSent : back === 'feedback' ? showFeedback : back === 'divisionSent' ? canReadDivisionSent : !!back;
-    return back && available ? back : canReadSent ? 'sent' : 'received';
+    return back && isAvailable(back) ? back : defaultView;
   });
+  const remembered = lastInbox && lastInbox.user === currentUserId ? lastInbox : null;
+  const [chatSide, setChatSideState] = useState<Side>(remembered?.chatSide ?? 'received');
+  const [announcementSide, setAnnouncementSide] = useState<Side>(remembered?.announcementSide ?? 'received');
   const setView = (next: InboxView) => {
-    lastInbox = { user: currentUserId, view: next };
+    const side = next === 'sent' || next === 'received' ? next : announcementSide;
+    if (side !== announcementSide) setAnnouncementSide(side);
+    lastInbox = { user: currentUserId, view: next, chatSide, announcementSide: side };
     setViewState(next);
+  };
+  const setChatSide = (next: Side) => {
+    lastInbox = { user: currentUserId, view, chatSide: next, announcementSide };
+    setChatSideState(next);
   };
   // The role or the features can arrive after the first render: a tab that is not there (any more) is not stayed on.
   useEffect(() => {
-    const available = view === 'sent' ? canReadSent : view === 'feedback' ? showFeedback : view === 'divisionSent' ? canReadDivisionSent : true;
-    if (!available) setViewState(canReadSent ? 'sent' : 'received');
-  }, [view, canReadSent, showFeedback, canReadDivisionSent]);
+    if (!isAvailable(view)) setViewState(defaultView);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, canReadSent, showFeedback, canReadDivisionSent, hasChats, canReadOtherChats]);
+  // The chats keep themselves fresh, on their tab or not: the tab says how many have something new.
+  const myChats = useChatList(chats?.fetchChats, { pollIntervalMs, pausePolling });
+  const otherChats = useChatList(chats?.fetchOtherChats, { pollIntervalMs, pausePolling });
+  // Sent: the chats the person started. Received: the ones somebody else started.
+  const sentChats = myChats.chats.filter((c) => c.createdBy === currentUserId);
+  const receivedChats = myChats.chats.filter((c) => c.createdBy !== currentUserId);
+  const unreadChats = chats ? myChats.chats.filter((c) => c.unread) : [];
+  const [startingChat, setStartingChat] = useState(false);
+  const chatImages: ImageAttachmentPickerStrings | undefined =
+    getAttachmentUrl && strings.attachImagesLabel && strings.removeImageLabel && strings.imageTooLargeLabel && strings.tooManyImagesLabel && strings.unsupportedImageLabel
+      ? { addLabel: strings.attachImagesLabel, removeLabel: strings.removeImageLabel, tooLargeLabel: strings.imageTooLargeLabel, tooManyLabel: strings.tooManyImagesLabel, unsupportedLabel: strings.unsupportedImageLabel }
+      : undefined;
   // The latest fetchers, so a new function (another person, a closure over a filter) is used by the next poll
   // without tearing the timer down.
   const fetchers = useRef({ fetchSent, fetchReceived, fetchDivisionSent, fetchFeedback });
@@ -317,6 +355,7 @@ function InboxOfOnePerson({
   // With a Feedback tab, feedback lives there and not in Sent or Received.
   const inSentReceived = (b: ChatBroadcast) => !(showFeedback && b.isFeedback);
   // The Feedback tab counts what is still unread, so the number goes down as feedback is opened.
+  const receivedUnreadCount = received.filter((b) => inSentReceived(b) && b.unread).length;
   const feedbackUnreadCount = new Set([...feedbackList, ...received, ...sent].filter((b) => b.isFeedback && b.unread).map((b) => b.id)).size;
 
   // Each row carries the side it belongs to: the status and the people shown
@@ -362,11 +401,30 @@ function InboxOfOnePerson({
   }
 
   const visible = rows.filter(matchesFilters);
+  // With chats, Unread holds the unread chats too, mixed with the conversations by when each last moved, the newest
+  // first. A chat has no status, so a status filter leaves the chats out.
+  function chatMatchesFilters(c: ChatSummary): boolean {
+    if (status !== 'all') return false;
+    const day = localDay(c.lastMessageAt);
+    if (from && day < from) return false;
+    if (to && day > to) return false;
+    return matchesSearch(query, [chatTitle(c, currentUserId), ...c.members.map((m) => m.name)].join(' '));
+  }
+  const mixesChats = !!chats && view === 'unread';
+  type Entry = { kind: 'broadcast'; at: string; row: { b: ChatBroadcast; side: BroadcastSide } } | { kind: 'chat'; at: string; chat: ChatSummary };
+  const entries: Entry[] = mixesChats
+    ? [
+        ...visible.map((row) => ({ kind: 'broadcast' as const, at: lastActivity(row.b), row })),
+        ...unreadChats.filter(chatMatchesFilters).map((chat) => ({ kind: 'chat' as const, at: chat.lastMessageAt, chat })),
+      ].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
+    : visible.map((row) => ({ kind: 'broadcast' as const, at: row.b.createdAt, row }));
+  const hasRows = rows.length > 0 || (mixesChats && unreadChats.length > 0);
   // The total of the open list, said only when it is the list as it is: a search or a status narrows it, and a
   // Feedback tab takes feedback out of Sent and Received, so then it would not be the number on screen.
   const listTotal = filtersActive || (showFeedback && view !== 'divisionSent') ? undefined
     : view === 'sent' ? sentTotal : view === 'received' ? receivedTotal : view === 'divisionSent' ? divisionSentTotal : undefined;
-  const unreadCount = new Set([...(canReadSent ? sent : []), ...received, ...(ownFeedbackList ? feedbackList : [])].filter((b) => b.unread).map((b) => b.id)).size;
+  const unreadCount = new Set([...(canReadSent ? sent : []), ...received, ...(ownFeedbackList ? feedbackList : [])].filter((b) => b.unread).map((b) => b.id)).size
+    + unreadChats.length;
   // What a tab says about itself is only what is NEW in it (nothing when nothing is), capped at 99+: the row is a
   // prompt to go and read, not an inventory. Sent has no "new" of its own, so it never carries a number. How many
   // conversations a tab holds is said inside it, over its list.
@@ -410,25 +468,101 @@ function InboxOfOnePerson({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <SegmentedControl
-          options={[
-            ...(canReadSent ? [{ value: 'sent' as const, label: strings.sentTabLabel }] : []),
-            { value: 'received' as const, label: tabLabel(strings.receivedTabLabel, received.filter((b) => inSentReceived(b) && b.unread).length) },
-            { value: 'unread' as const, label: unreadTabLabel },
-            ...(showFeedback ? [{ value: 'feedback' as const, label: tabLabel(strings.feedbackTabLabel ?? 'Feedback', feedbackUnreadCount) }] : []),
-            ...(canReadDivisionSent ? [{ value: 'divisionSent' as const, label: tabLabel(strings.otherSentTabLabel ?? 'Other sent', divisionSent.filter((b) => inSentReceived(b) && b.unread).length) }] : []),
-          ]}
-          value={view}
-          onChange={setView}
-        />
+        {chats ? (
+          <SegmentedControl
+            options={[
+              { value: 'chats' as const, label: tabLabel(chats.strings.chatsTabLabel, unreadChats.length) },
+              { value: 'announcements' as const, label: tabLabel(strings.announcementsTabLabel ?? 'Announcements', receivedUnreadCount) },
+              { value: 'unread' as const, label: unreadTabLabel },
+              ...(showFeedback ? [{ value: 'feedback' as const, label: tabLabel(strings.feedbackTabLabel ?? 'Feedback', feedbackUnreadCount) }] : []),
+              ...(canReadDivisionSent ? [{ value: 'divisionSent' as const, label: tabLabel(strings.otherSentTabLabel ?? 'Other sent', divisionSent.filter((b) => inSentReceived(b) && b.unread).length) }] : []),
+              ...(canReadOtherChats ? [{ value: 'otherChats' as const, label: chats.strings.otherChatsTabLabel ?? 'Other chats' }] : []),
+            ]}
+            value={view === 'sent' || view === 'received' ? 'announcements' : view}
+            onChange={(next) => setView(next === 'announcements' ? (canReadSent ? announcementSide : 'received') : next)}
+          />
+        ) : (
+          <SegmentedControl
+            options={[
+              ...(canReadSent ? [{ value: 'sent' as const, label: strings.sentTabLabel }] : []),
+              { value: 'received' as const, label: tabLabel(strings.receivedTabLabel, receivedUnreadCount) },
+              { value: 'unread' as const, label: unreadTabLabel },
+              ...(showFeedback ? [{ value: 'feedback' as const, label: tabLabel(strings.feedbackTabLabel ?? 'Feedback', feedbackUnreadCount) }] : []),
+              ...(canReadDivisionSent ? [{ value: 'divisionSent' as const, label: tabLabel(strings.otherSentTabLabel ?? 'Other sent', divisionSent.filter((b) => inSentReceived(b) && b.unread).length) }] : []),
+            ]}
+            value={view}
+            onChange={setView}
+          />
+        )}
         <div className="flex items-center gap-2">
+          {chats && (
+            <Button size="sm" onClick={() => setStartingChat(true)}>
+              <FiPlus size={14} /> {chats.strings.newChatLabel}
+            </Button>
+          )}
           {onCompose && (
-            <Button size="sm" onClick={onCompose}>
+            <Button size="sm" variant={chats ? 'secondary' : 'primary'} onClick={onCompose}>
               <FiPlus size={14} /> {strings.newMessageLabel}
             </Button>
           )}
         </div>
       </div>
+
+      {chats && startingChat && (
+        <NewChatModal
+          fetchPeople={chats.fetchPeople}
+          onCreate={chats.onCreateChat}
+          onCreated={(id) => {
+            setStartingChat(false);
+            // A chat the person started is one of their Sent ones: that is where the list is when they come back.
+            setChatSide('sent');
+            myChats.refresh();
+            onOpenChat?.(id);
+          }}
+          onClose={() => setStartingChat(false)}
+          strings={chats.strings}
+          images={chatImages}
+        />
+      )}
+
+      {/* Inside Chats and Announcements: the ones the person sent (started) and the ones they received. */}
+      {chats && view === 'chats' && (
+        <SegmentedControl
+          options={[
+            { value: 'sent' as const, label: tabLabel(strings.sentTabLabel, sentChats.filter((c) => c.unread).length) },
+            { value: 'received' as const, label: tabLabel(strings.receivedTabLabel, receivedChats.filter((c) => c.unread).length) },
+          ]}
+          value={chatSide}
+          onChange={setChatSide}
+        />
+      )}
+      {chats && canReadSent && (view === 'sent' || view === 'received') && (
+        <SegmentedControl
+          options={[
+            { value: 'sent' as const, label: strings.sentTabLabel },
+            { value: 'received' as const, label: tabLabel(strings.receivedTabLabel, receivedUnreadCount) },
+          ]}
+          value={view}
+          onChange={setView}
+        />
+      )}
+
+      {chats && (view === 'chats' || view === 'otherChats') ? (
+        <ChatList
+          key={view === 'chats' ? `chats-${chatSide}` : view}
+          {...(view === 'chats' ? myChats : otherChats)}
+          chats={view === 'chats' ? (chatSide === 'sent' ? sentChats : receivedChats) : otherChats.chats}
+          onLoadMore={(view === 'chats' ? myChats : otherChats).loadMore}
+          onOpen={(id) => onOpenChat?.(id)}
+          currentUserId={currentUserId}
+          strings={chats.strings}
+          emptyLabel={view === 'chats'
+            ? (chatSide === 'sent' ? chats.strings.noSentChatsYet : chats.strings.noReceivedChatsYet) ?? chats.strings.noChatsYet
+            : chats.strings.noOtherChatsYet ?? chats.strings.noResultsLabel}
+          unreadMarkLabel={strings.unreadMarkLabel}
+        />
+      ) : (
+      <>
 
       <div className="flex flex-wrap items-end gap-3 rounded-xl border border-gray-100 bg-gray-50/60 p-3 dark:border-white/10 dark:bg-black/40">
         <Field id={ids.search} label={strings.searchLabel} className="min-w-[200px] flex-[2]">
@@ -482,7 +616,7 @@ function InboxOfOnePerson({
         )}
       </div>
 
-      {!rows.length ? (
+      {!hasRows ? (
         loadingItems ? (
           <Card padding><p className="text-center text-sm text-gray-500 dark:text-gray-400">{strings.loadingLabel}</p></Card>
         ) : (
@@ -490,27 +624,36 @@ function InboxOfOnePerson({
             <p className="text-sm text-gray-500 dark:text-gray-400">{view === 'sent' ? strings.noSentYet : view === 'received' ? strings.noReceivedYet : view === 'feedback' ? strings.noFeedbackYet ?? strings.noResultsLabel : view === 'divisionSent' ? strings.noOtherSentYet ?? strings.noResultsLabel : strings.noResultsLabel}</p>
           </Card>
         )
-      ) : !visible.length ? (
+      ) : !entries.length ? (
         <Card padding className="py-8 text-center">
           <p className="text-sm text-gray-500 dark:text-gray-400">{strings.noResultsLabel}</p>
         </Card>
       ) : (
         <>
         <p className="px-1 text-xs text-gray-500 dark:text-gray-400">
-          {(strings.listCountLabel ?? defaultListCount)(visible.length, listTotal)}
+          {(strings.listCountLabel ?? defaultListCount)(entries.length, listTotal)}
         </p>
         <Card padding={false} className="divide-y divide-gray-100 overflow-hidden dark:divide-white/10">
-          {visible.map(({ b, side }) => (
+          {entries.map((entry) => entry.kind === 'chat' ? (
+            <ChatRow
+              key={`chat-${entry.chat.id}`}
+              chat={entry.chat}
+              onOpen={() => onOpenChat?.(entry.chat.id)}
+              currentUserId={currentUserId}
+              strings={chats!.strings}
+              unreadMarkLabel={strings.unreadMarkLabel}
+            />
+          ) : (
             <BroadcastRow
-              key={b.id}
-              broadcast={b}
-              side={side}
+              key={entry.row.b.id}
+              broadcast={entry.row.b}
+              side={entry.row.side}
               currentUserId={currentUserId}
               strings={strings}
               // Feedback is managed by whoever reads it, even though it sits on the received side.
-              canManage={(side === 'sent' || !!b.isFeedback) && (canManageBroadcast?.(b) ?? false)}
-              onOpen={() => onOpen(b.id)}
-              onDeleteClick={() => setDeletingId(b.id)}
+              canManage={(entry.row.side === 'sent' || !!entry.row.b.isFeedback) && (canManageBroadcast?.(entry.row.b) ?? false)}
+              onOpen={() => onOpen(entry.row.b.id)}
+              onDeleteClick={() => setDeletingId(entry.row.b.id)}
             />
           ))}
         </Card>
@@ -522,6 +665,9 @@ function InboxOfOnePerson({
           </div>
         )}
         </>
+      )}
+
+      </>
       )}
 
       <ConfirmDialog

@@ -22,6 +22,9 @@ export interface ChatMessage {
   // that isn't yours, or when the consumer doesn't track read receipts.
   read?: boolean;
   attachments?: ChatAttachment[];
+  // A line the conversation writes on its own ("Juan left the chat"), shown centred and without a bubble. The app
+  // writes it in its own words; body and the ticks are ignored.
+  systemText?: string | null;
 }
 
 export interface ChatParticipant {
