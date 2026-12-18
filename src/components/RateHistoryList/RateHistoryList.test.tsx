@@ -18,6 +18,18 @@ describe('RateHistoryList', () => {
     expect(onRemove).toHaveBeenCalledWith(rates[1]);
   });
 
+  test('with onEdit, a pencil hands a rate back and the one being changed is marked', () => {
+    const onEdit = vi.fn();
+    const rates = [{ id: 1, rate: 25, effective_from: '2026-01-01' }, { id: 2, rate: 30, effective_from: '2026-03-01' }];
+    const { rerender } = render(<RateHistoryList {...base} rates={rates} />);
+    expect(screen.queryByRole('button', { name: 'Change this rate' })).toBeNull();
+    rerender(<RateHistoryList {...base} rates={rates} onEdit={onEdit} editingId={2} />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Change this rate' })[1]);
+    expect(onEdit).toHaveBeenCalledWith(rates[1]);
+    expect(screen.getAllByRole('listitem')[1]).toHaveAttribute('aria-current', 'true');
+    expect(screen.getAllByRole('listitem')[0]).not.toHaveAttribute('aria-current');
+  });
+
   test('writes each start date as people read it in their language', () => {
     const rates = [{ id: 2, rate: 28, effective_from: '2026-10-05' }];
     const { unmount } = render(<RateHistoryList {...base} rates={rates} />);

@@ -1,4 +1,4 @@
-import { FiX } from 'react-icons/fi';
+import { FiEdit2, FiX } from 'react-icons/fi';
 import { IconButton } from '../IconButton';
 import { format, parseISO } from 'date-fns';
 import { useUiText, useUiLocale } from '../../lib/i18n';
@@ -6,7 +6,8 @@ import { useUiText, useUiLocale } from '../../lib/i18n';
 // The history of one rate (hourly or DPSP): each rate with the date it starts, "since the beginning" for the entry
 // that covers every past day, and a button to remove one. While it loads, or if it could not be read, it says so:
 // an empty list there would read as "no rate yet". With `keepSoleBeginning` (the default) the only entry, when it
-// covers every past day, is not offered for removal: it is changed with a new rate, not removed.
+// covers every past day, is not offered for removal: it is changed with a new rate, not removed. With `onEdit`, each
+// entry also has a pencil that hands it to the caller, which puts it back in its form; `editingId` marks the one there.
 export interface RateHistoryEntry {
   id: string | number;
   rate: number | string;
@@ -19,6 +20,7 @@ export interface RateHistoryLabels {
   failed: string;
   sinceTheBeginning: string;
   remove: string;
+  edit: string;
 }
 
 const TEXT: { en: RateHistoryLabels; fr: RateHistoryLabels } = {
@@ -27,12 +29,14 @@ const TEXT: { en: RateHistoryLabels; fr: RateHistoryLabels } = {
     failed: 'Could not load the rates. They are still there; reopen the page to see them.',
     sinceTheBeginning: 'since the beginning',
     remove: 'Remove this rate',
+    edit: 'Change this rate',
   },
   fr: {
     loading: 'Chargement des taux…',
     failed: 'Impossible de charger les taux. Ils sont toujours là; rouvrez la page pour les voir.',
     sinceTheBeginning: 'depuis le début',
     remove: 'Retirer ce taux',
+    edit: 'Modifier ce taux',
   },
 };
 
@@ -46,13 +50,17 @@ export interface RateHistoryListProps<R extends RateHistoryEntry> {
   loading?: boolean;
   failed?: boolean;
   onRemove: (rate: R) => void;
+  /** Shows a pencil on each entry; the caller puts the rate back in its form to change it. */
+  onEdit?: (rate: R) => void;
+  /** The entry being changed now, marked in the list. */
+  editingId?: string | number | null;
   keepSoleBeginning?: boolean;
   labels?: Partial<RateHistoryLabels>;
   className?: string;
 }
 
 export function RateHistoryList<R extends RateHistoryEntry>({
-  title, emptyText, rates, loading, failed, onRemove, keepSoleBeginning = true, labels, className = 'mt-3',
+  title, emptyText, rates, loading, failed, onRemove, onEdit, editingId, keepSoleBeginning = true, labels, className = 'mt-3',
 }: RateHistoryListProps<R>) {
   const t = { ...useUiText(TEXT), ...labels };
   const locale = useUiLocale();
@@ -70,11 +78,20 @@ export function RateHistoryList<R extends RateHistoryEntry>({
       ) : (
         <ul className="mt-1 divide-y divide-gray-100 dark:divide-white/10">
           {rates.map((r) => (
-            <li key={r.id} className="flex items-center justify-between py-1.5 text-sm">
+            <li
+              key={r.id}
+              aria-current={editingId != null && r.id === editingId ? 'true' : undefined}
+              className={`flex items-center justify-between py-1.5 text-sm ${editingId != null && r.id === editingId ? '-mx-2 rounded-md bg-gray-100 px-2 font-semibold dark:bg-white/10' : ''}`}
+            >
               <span><span className="pmg-figure">${Number(r.rate).toFixed(2)}</span> <span className="text-gray-400">· {since(r.effective_from)}</span></span>
-              {!(keepSoleBeginning && rates.length === 1 && r.effective_from <= BEGINNING) && (
-                <IconButton aria-label={t.remove} onClick={() => onRemove(r)}><FiX size={14} /></IconButton>
-              )}
+              <span className="flex items-center gap-1">
+                {onEdit && (
+                  <IconButton aria-label={t.edit} onClick={() => onEdit(r)}><FiEdit2 size={14} /></IconButton>
+                )}
+                {!(keepSoleBeginning && rates.length === 1 && r.effective_from <= BEGINNING) && (
+                  <IconButton aria-label={t.remove} onClick={() => onRemove(r)}><FiX size={14} /></IconButton>
+                )}
+              </span>
             </li>
           ))}
         </ul>
