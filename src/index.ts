@@ -91,6 +91,8 @@ export { CredentialCard, PasswordResultsDialog } from './components/CredentialCa
 export type { CredentialCardProps, CredentialCardLabels, PasswordResultsDialogProps, PasswordResultsLabels, PasswordResult } from './components/CredentialCard';
 export { RateHistoryList, MoneyInput } from './components/RateHistoryList';
 export type { RateHistoryListProps, RateHistoryEntry, RateHistoryLabels } from './components/RateHistoryList';
+export { SignaturePad } from './components/SignaturePad';
+export type { SignaturePadProps, SignaturePadLabels } from './components/SignaturePad';
 export { SignInEmailsEditor, ExtraEmailsInput } from './components/SignInEmailsEditor';
 export type { SignInEmailsEditorProps, SignInEmailsLabels, SignInEmail, ExtraEmailsInputProps, ExtraEmailsLabels } from './components/SignInEmailsEditor';
 export { ChoiceDialog } from './components/ChoiceDialog';
