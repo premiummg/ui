@@ -146,7 +146,7 @@ export function ImageAttachmentPicker({
         className={
           compact
             ? 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:text-(--premium-red) disabled:opacity-30 dark:text-gray-400'
-            : 'flex items-center gap-2 rounded-lg border border-dashed border-gray-300 px-3 py-2 text-sm text-gray-500 transition hover:border-(--premium-red) hover:text-(--premium-red) disabled:opacity-40 dark:border-white/20 dark:text-gray-400'
+            : 'flex items-center gap-2 rounded-lg border border-dashed border-gray-300 px-3 py-2 text-sm text-gray-500 transition hover:border-(--premium-red) dark:hover:border-(--premium-red) hover:text-(--premium-red) disabled:opacity-40 dark:border-white/20 dark:text-gray-400'
         }
       >
         <FiImage size={compact ? 16 : 14} />

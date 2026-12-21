@@ -64,7 +64,7 @@ export function LogoCarousel({ items, labels, secondsPerItem = 5, className = ''
             target="_blank"
             rel="noopener noreferrer"
             tabIndex={hidden ? -1 : undefined}
-            className={`${box} hover:border-(--premium-red) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--premium-red) motion-safe:transition-colors`}
+            className={`${box} hover:border-(--premium-red) dark:hover:border-(--premium-red) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--premium-red) motion-safe:transition-colors`}
           >
             {face}
             <span className="sr-only"> {t.newTab}</span>

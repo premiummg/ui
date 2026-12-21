@@ -514,6 +514,11 @@ multi-angle review of the library:
 - `LogoCarousel` (1.5.6): in dark mode the cards are steel grey, as other dark cards, not white; a card without a
   logo shows the name in white.
 
+### Fixed in 1.5.10
+
+- `LogoCarousel`, `DashedAddButton`, `ImageAttachments`: the red border on hover shows in dark mode too (the
+  dark-mode border used to win over it).
+
 ### Fixed in 1.5.9
 
 - `LogoCarousel`: every card on screen opens its link on click, including the copies that make the loop (they were
