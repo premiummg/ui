@@ -512,6 +512,12 @@ multi-angle review of the library:
 - `RecipientPickerModal`, `FeedbackModal`, `SendMessageModal` and the five Rippling modals have built-in English and
   French text: `labels` is optional and only needs what an app says differently.
 
+### Added in 1.5.5
+
+- `TeamGrid` and `TeamMemberCard`: a team page's people by group. Each group's title carries the brand bracket and a
+  rule; each person is a 4:5 portrait with the red 45-degree corner, the name and the role. Without `photoUrl` the
+  portrait is the brand texture with the initials. `headingLevel` fits the group titles to the page's outline.
+
 ### Added in 1.5.4
 
 - `LogoCarousel`: partner or client logos that scroll on their own, endlessly. A card without `logoUrl` shows the

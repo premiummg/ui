@@ -335,6 +335,8 @@ export { NewsTicker } from './components/NewsTicker';
 export type { NewsTickerProps, NewsTickerItem } from './components/NewsTicker';
 export { LogoCarousel } from './components/LogoCarousel';
 export type { LogoCarouselProps, LogoCarouselItem } from './components/LogoCarousel';
+export { TeamGrid, TeamMemberCard } from './components/TeamGrid';
+export type { TeamGridProps, TeamGridGroup, TeamGridPerson, TeamMemberCardProps } from './components/TeamGrid';
 
 export { FileDropzone } from './components/FileDropzone';
 export type { FileDropzoneProps } from './components/FileDropzone';
