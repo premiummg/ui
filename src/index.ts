@@ -333,6 +333,8 @@ export type {
 
 export { NewsTicker } from './components/NewsTicker';
 export type { NewsTickerProps, NewsTickerItem } from './components/NewsTicker';
+export { LogoCarousel } from './components/LogoCarousel';
+export type { LogoCarouselProps, LogoCarouselItem } from './components/LogoCarousel';
 
 export { FileDropzone } from './components/FileDropzone';
 export type { FileDropzoneProps } from './components/FileDropzone';

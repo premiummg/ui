@@ -360,6 +360,47 @@ html.dark .rte-auto-ink {
   }
 }
 
+/* LogoCarousel: the track holds the run of logos twice, so sliding it by half its width loops without a seam. It
+   holds still while the pointer is on the logos or the focus on one of their links, and when the Pause button was
+   pressed (data-paused). The button is outside the viewport, so it never holds the strip still by itself. */
+@keyframes logo-carousel {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.logo-carousel-viewport {
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+.logo-carousel-track {
+  animation: logo-carousel linear infinite;
+}
+.logo-carousel-viewport:hover .logo-carousel-track,
+.logo-carousel-viewport:focus-within .logo-carousel-track,
+.logo-carousel[data-paused] .logo-carousel-track {
+  animation-play-state: paused;
+}
+/* Less motion: no moving strip and no button, just the logos once, wrapped and centred. */
+@media (prefers-reduced-motion: reduce) {
+  .logo-carousel-viewport {
+    mask-image: none;
+  }
+  .logo-carousel-track {
+    animation: none;
+    width: auto;
+    justify-content: center;
+  }
+  .logo-carousel-track > ul:first-child {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0;
+  }
+  .logo-carousel-track > ul:first-child > li[aria-hidden],
+  .logo-carousel-copy,
+  .logo-carousel-toggle {
+    display: none;
+  }
+}
+
 /* ──────────────────────────────────────────────────────────────────────
    Premium graphic language
 

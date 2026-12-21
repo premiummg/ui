@@ -512,6 +512,14 @@ multi-angle review of the library:
 - `RecipientPickerModal`, `FeedbackModal`, `SendMessageModal` and the five Rippling modals have built-in English and
   French text: `labels` is optional and only needs what an app says differently.
 
+### Added in 1.5.4
+
+- `LogoCarousel`: partner or client logos that scroll on their own, endlessly. A card without `logoUrl` shows the
+  name; a card with `href` is a link that opens in a new tab. It holds still while the pointer is on the logos or the
+  focus on one of their links, has a Pause/Play button (English and French built in, `labels` overrides), and stands
+  still as a centred wrap for people who asked for less motion. `secondsPerItem` keeps the speed the same at any list
+  length.
+
 ### Added in 1.0.0
 
 - `HeroSelect`: a compact filter for the red band, next to `MonthNav`/`WeekNav` with `variant="hero"` (its label always
