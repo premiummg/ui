@@ -35,7 +35,8 @@ const TEXT = {
 // Pause button of its own (motion that lasts over 5 seconds must be stoppable, WCAG 2.2.2), and stands still as a
 // centred wrap for people who asked the system for less motion (.logo-carousel-* in styles.css). The button sits
 // outside the moving part on purpose: pressing Play restarts the strip at once, even with the pointer still on it.
-// Only the first run is real: the copies that make the loop are hidden from screen readers and the keyboard.
+// Only the first run is real: the copies that make the loop are hidden from screen readers and the keyboard, but a
+// pointer can still click them (not `inert`, which would leave most of the cards on screen dead to the mouse).
 export function LogoCarousel({ items, labels, secondsPerItem = 5, className = '' }: LogoCarouselProps) {
   const t = { ...useUiText(TEXT), ...labels };
   const [paused, setPaused] = useState(false);
@@ -56,12 +57,13 @@ export function LogoCarousel({ items, labels, secondsPerItem = 5, className = ''
     const box =
       'w-44 h-24 px-5 grid place-items-center rounded-xl bg-white dark:bg-(--premium-steel-grey) border border-gray-200 dark:border-white/10';
     return (
-      <li key={key} className="shrink-0" {...(hidden ? { 'aria-hidden': true, inert: true } : {})}>
+      <li key={key} className="shrink-0" {...(hidden ? { 'aria-hidden': true } : {})}>
         {item.href ? (
           <a
             href={item.href}
             target="_blank"
             rel="noopener noreferrer"
+            tabIndex={hidden ? -1 : undefined}
             className={`${box} hover:border-(--premium-red) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--premium-red) motion-safe:transition-colors`}
           >
             {face}

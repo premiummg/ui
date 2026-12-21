@@ -514,6 +514,11 @@ multi-angle review of the library:
 - `LogoCarousel` (1.5.6): in dark mode the cards are steel grey, as other dark cards, not white; a card without a
   logo shows the name in white.
 
+### Fixed in 1.5.9
+
+- `LogoCarousel`: every card on screen opens its link on click, including the copies that make the loop (they were
+  `inert`, so most cards did nothing). The copies stay out of the tab order and hidden from screen readers.
+
 ### Added in 1.5.8
 
 - `LogoCarousel`: `logoSize` on an item (`large` or `xlarge`) lets a logo that looks small next to the others (a

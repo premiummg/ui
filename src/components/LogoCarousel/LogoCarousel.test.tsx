@@ -32,6 +32,18 @@ describe('LogoCarousel', () => {
     expect(link).toHaveAccessibleName('Hilti (opens in a new tab)');
   });
 
+  test('the copies that make the loop are clickable but out of the tab order', () => {
+    const { container } = render(<LogoCarousel items={items} />);
+    const links = [...container.querySelectorAll('a')];
+    expect(links.length).toBeGreaterThan(1);
+    expect(container.querySelector('[inert]')).toBeNull();
+    for (const a of links.slice(1)) {
+      expect(a).toHaveAttribute('href', 'https://www.hilti.ca');
+      expect(a).toHaveAttribute('tabindex', '-1');
+    }
+    expect(links[0]).not.toHaveAttribute('tabindex');
+  });
+
   test('logoSize lets a logo fill more of its card', () => {
     render(<LogoCarousel items={[{ name: 'STI', logoUrl: 'https://cdn.example/sti.png', logoSize: 'large' }, items[1]]} />);
     expect(screen.getByRole('img', { name: 'STI' })).toHaveClass('max-h-20');
