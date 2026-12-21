@@ -514,6 +514,11 @@ multi-angle review of the library:
 - `LogoCarousel` (1.5.6): in dark mode the cards are steel grey, as other dark cards, not white; a card without a
   logo shows the name in white.
 
+### Added in 1.5.8
+
+- `LogoCarousel`: `logoSize` on an item (`large` or `xlarge`) lets a logo that looks small next to the others (a
+  square one, or one with fine print) fill more of its card.
+
 ### Added in 1.5.5
 
 - `TeamGrid` and `TeamMemberCard`: a team page's people by group. Each group's title carries the brand bracket and a

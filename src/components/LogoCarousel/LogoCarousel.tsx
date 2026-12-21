@@ -8,7 +8,12 @@ export interface LogoCarouselItem {
   logoUrl?: string;
   /** Where the card leads (the partner's site). Opens in a new tab. Without it the card is not a link. */
   href?: string;
+  /** For a logo that looks small next to the others (a square one, or one with fine print): `large` lets it fill
+   *  more of its card's height, `xlarge` almost all of it. */
+  logoSize?: 'normal' | 'large' | 'xlarge';
 }
+
+const LOGO_HEIGHT = { normal: 'max-h-14', large: 'max-h-20', xlarge: 'max-h-22' };
 
 export interface LogoCarouselProps {
   items: readonly LogoCarouselItem[];
@@ -42,7 +47,7 @@ export function LogoCarousel({ items, labels, secondsPerItem = 5, className = ''
 
   const card = (item: LogoCarouselItem, key: string, hidden: boolean) => {
     const face = item.logoUrl ? (
-      <img src={item.logoUrl} alt={item.name} loading="lazy" className="max-w-full max-h-14 object-contain" />
+      <img src={item.logoUrl} alt={item.name} loading="lazy" className={`max-w-full ${LOGO_HEIGHT[item.logoSize ?? 'normal']} object-contain`} />
     ) : (
       <span className="font-heading font-extrabold text-lg text-center leading-tight text-(--premium-black) dark:text-white">
         {item.name}

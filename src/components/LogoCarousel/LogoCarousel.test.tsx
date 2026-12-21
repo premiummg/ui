@@ -32,6 +32,12 @@ describe('LogoCarousel', () => {
     expect(link).toHaveAccessibleName('Hilti (opens in a new tab)');
   });
 
+  test('logoSize lets a logo fill more of its card', () => {
+    render(<LogoCarousel items={[{ name: 'STI', logoUrl: 'https://cdn.example/sti.png', logoSize: 'large' }, items[1]]} />);
+    expect(screen.getByRole('img', { name: 'STI' })).toHaveClass('max-h-20');
+    expect(screen.getByRole('img', { name: 'Tremco' })).toHaveClass('max-h-14');
+  });
+
   test('the button pauses and resumes the strip', async () => {
     const { container } = render(<LogoCarousel items={items} />);
     const strip = container.firstChild as HTMLElement;
