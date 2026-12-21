@@ -44,9 +44,12 @@ export function LogoCarousel({ items, labels, secondsPerItem = 5, className = ''
     const face = item.logoUrl ? (
       <img src={item.logoUrl} alt={item.name} loading="lazy" className="max-w-full max-h-14 object-contain" />
     ) : (
-      <span className="font-heading font-extrabold text-lg text-center leading-tight text-(--premium-black)">{item.name}</span>
+      <span className="font-heading font-extrabold text-lg text-center leading-tight text-(--premium-black) dark:text-white">
+        {item.name}
+      </span>
     );
-    const box = 'w-44 h-24 px-5 grid place-items-center rounded-xl bg-white border border-gray-200 dark:border-white/10';
+    const box =
+      'w-44 h-24 px-5 grid place-items-center rounded-xl bg-white dark:bg-(--premium-steel-grey) border border-gray-200 dark:border-white/10';
     return (
       <li key={key} className="shrink-0" {...(hidden ? { 'aria-hidden': true, inert: true } : {})}>
         {item.href ? (

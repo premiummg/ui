@@ -511,6 +511,8 @@ multi-angle review of the library:
 - `PasswordInput` points its label at the field even without a `name` (a generated id).
 - `RecipientPickerModal`, `FeedbackModal`, `SendMessageModal` and the five Rippling modals have built-in English and
   French text: `labels` is optional and only needs what an app says differently.
+- `LogoCarousel` (1.5.6): in dark mode the cards are steel grey, as other dark cards, not white; a card without a
+  logo shows the name in white.
 
 ### Added in 1.5.5
 
