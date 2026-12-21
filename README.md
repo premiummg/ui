@@ -517,6 +517,10 @@ multi-angle review of the library:
 - `TeamGrid` and `TeamMemberCard`: a team page's people by group. Each group's title carries the brand bracket and a
   rule; each person is a 4:5 portrait with the red 45-degree corner, the name and the role. Without `photoUrl` the
   portrait is the brand texture with the initials. `headingLevel` fits the group titles to the page's outline.
+- `ValueList`: a company's core values as rows, after the Vision · Mission · Values sheet: a red block cut at 45
+  degrees with the icon (MAIN and SECONDARY red in turn), the name, what it means and its number. Rows come in one
+  after the other on scroll; on hover a row slides, its red block widens, the name and number turn red and a red line
+  runs along its base. `numbered={false}` drops the numbers.
 
 ### Added in 1.5.4
 

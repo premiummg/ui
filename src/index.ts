@@ -337,6 +337,8 @@ export { LogoCarousel } from './components/LogoCarousel';
 export type { LogoCarouselProps, LogoCarouselItem } from './components/LogoCarousel';
 export { TeamGrid, TeamMemberCard } from './components/TeamGrid';
 export type { TeamGridProps, TeamGridGroup, TeamGridPerson, TeamMemberCardProps } from './components/TeamGrid';
+export { ValueList } from './components/ValueList';
+export type { ValueListProps, ValueListItem } from './components/ValueList';
 
 export { FileDropzone } from './components/FileDropzone';
 export type { FileDropzoneProps } from './components/FileDropzone';
