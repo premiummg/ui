@@ -257,6 +257,8 @@ export { MediaCard } from './components/MediaCard';
 export type { MediaCardProps, MediaCardAspect } from './components/MediaCard';
 
 export { StatBand } from './components/StatBand';
+export { CountUp, parseFigure } from './components/CountUp';
+export type { CountUpProps } from './components/CountUp';
 export type { StatBandProps, StatBandItem } from './components/StatBand';
 
 export { CredentialBadges } from './components/CredentialBadges';

@@ -1,10 +1,10 @@
 import { ReactNode } from 'react';
+import { CountUp } from '../CountUp';
 
 export interface StatBandItem {
   // The figure exactly as it should read ("75+", "4", "[000]+"). A string,
-  // not a number: the brand writes "75+", and a figure is never animated
-  // up from zero here (a number that is wrong for 800ms, against a brand
-  // whose first pillar is Precision).
+  // not a number: the brand writes "75+". With `countUp` on the band it
+  // counts up from zero when it scrolls into view, then reads exactly this.
   value: string;
   label: ReactNode;
   // Hi-vis amber instead of white: the "attention, not alarm" channel - for
@@ -18,6 +18,9 @@ export interface StatBandProps {
   items: StatBandItem[];
   // Spoken name of the band, since it has no visible heading of its own.
   label?: string;
+  // Count each figure up from zero the first time the band scrolls into
+  // view, one after the other (CountUp). Off by default.
+  countUp?: boolean;
   className?: string;
 }
 
@@ -27,7 +30,7 @@ export interface StatBandProps {
 // (`.pmg-figure`), the brand's typeface for "large numbers and data
 // displays" (pg. 14). Wraps from five across to two per row on a phone
 // without a breakpoint per count: each figure takes at least 140px.
-export function StatBand({ items, label, className = '' }: StatBandProps) {
+export function StatBand({ items, label, countUp = false, className = '' }: StatBandProps) {
   return (
     <section
       aria-label={label}
@@ -38,7 +41,7 @@ export function StatBand({ items, label, className = '' }: StatBandProps) {
         {items.map((item, i) => (
           <li key={i} className="flex flex-col gap-2.5">
             <p className={`pmg-figure font-black text-4xl md:text-5xl leading-none ${item.highlight ? 'text-(--premium-orange)' : 'text-white'}`}>
-              {item.value}
+              {countUp ? <CountUp value={item.value} delayMs={i * 120} /> : item.value}
             </p>
             <p className="text-sm leading-snug text-white/80">{item.label}</p>
             {item.note && <div className="text-xs text-white/70">{item.note}</div>}

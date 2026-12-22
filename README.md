@@ -514,6 +514,13 @@ multi-angle review of the library:
 - `LogoCarousel` (1.5.6): in dark mode the cards are steel grey, as other dark cards, not white; a card without a
   logo shows the name in white.
 
+### Added in 1.7.0
+
+- `CountUp`: a figure ("75+", "1,200") that counts up from zero the first time it scrolls into view, then reads
+  exactly as written. The page's HTML and screen readers always have the final figure, the width does not shift, and
+  it simply shows with reduced motion or when there is no number to count ("[000]+").
+- `StatBand` `countUp`: counts each figure up, one after the other, when the band comes into view. Off by default.
+
 ### Added in 1.6.0
 
 - `QuoteCarousel`: customer quotes (QuoteCards) in a row that scrolls on its own, endlessly. It stops under the
