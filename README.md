@@ -514,6 +514,17 @@ multi-angle review of the library:
 - `LogoCarousel` (1.5.6): in dark mode the cards are steel grey, as other dark cards, not white; a card without a
   logo shows the name in white.
 
+### Added in 1.6.0
+
+- `QuoteCarousel`: customer quotes (QuoteCards) in a row that scrolls on its own, endlessly. It stops under the
+  pointer so a quote can be read still, has a Pause/Play button, and stands still as a centred wrap for people who
+  asked for less motion. `secondsPerItem` (default 12) sets the pace.
+- `AutoScrollStrip`: the engine under `LogoCarousel` and `QuoteCarousel`, for any other row of cards that should
+  scroll on its own: `items`, `renderItem(item, hidden)` (give links in the `hidden` copies `tabIndex={-1}`),
+  `itemClassName`, `minItems`, `secondsPerItem`, `labels`.
+- The carousel CSS classes are now `.auto-strip-*` (they were `.logo-carousel-*`); `LogoCarousel` looks and moves as
+  before.
+
 ### Fixed in 1.5.10
 
 - `LogoCarousel`, `DashedAddButton`, `ImageAttachments`: the red border on hover shows in dark mode too (the

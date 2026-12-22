@@ -8,9 +8,8 @@ export interface QuoteCardProps {
 
 // A short customer quote with the brand's own corner bracket (`.pmg-bracket`,
 // BRAND.md pg. 12/16/22) hanging off the top-left of the blockquote, rather
-// than a generic quotation mark. All quotes on a page render side by side,
-// none moving - a carousel would let a page claim more social proof than the
-// screen can hold, at the cost of sliding text sideways while it is read.
+// than a generic quotation mark. Side by side in a grid, or moving in a
+// QuoteCarousel (which stops under the pointer so a quote can be read still).
 export function QuoteCard({ quote, name, className = '' }: QuoteCardProps) {
   return (
     <figure

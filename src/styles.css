@@ -360,43 +360,43 @@ html.dark .rte-auto-ink {
   }
 }
 
-/* LogoCarousel: the track holds the run of logos twice, so sliding it by half its width loops without a seam. It
-   holds still while the pointer is on the logos or the focus on one of their links, and when the Pause button was
-   pressed (data-paused). The button is outside the viewport, so it never holds the strip still by itself. */
-@keyframes logo-carousel {
+/* AutoScrollStrip (LogoCarousel, QuoteCarousel): the track holds the run of cards twice, so sliding it by half its
+   width loops without a seam. It holds still while the pointer is on the cards or the focus inside them, and when the
+   Pause button was pressed (data-paused). The button is outside the viewport, so it never holds the row still. */
+@keyframes auto-strip {
   to {
     transform: translateX(-50%);
   }
 }
-.logo-carousel-viewport {
+.auto-strip-viewport {
   mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
 }
-.logo-carousel-track {
-  animation: logo-carousel linear infinite;
+.auto-strip-track {
+  animation: auto-strip linear infinite;
 }
-.logo-carousel-viewport:hover .logo-carousel-track,
-.logo-carousel-viewport:focus-within .logo-carousel-track,
-.logo-carousel[data-paused] .logo-carousel-track {
+.auto-strip-viewport:hover .auto-strip-track,
+.auto-strip-viewport:focus-within .auto-strip-track,
+.auto-strip[data-paused] .auto-strip-track {
   animation-play-state: paused;
 }
-/* Less motion: no moving strip and no button, just the logos once, wrapped and centred. */
+/* Less motion: no moving row and no button, just the cards once, wrapped and centred. */
 @media (prefers-reduced-motion: reduce) {
-  .logo-carousel-viewport {
+  .auto-strip-viewport {
     mask-image: none;
   }
-  .logo-carousel-track {
+  .auto-strip-track {
     animation: none;
     width: auto;
     justify-content: center;
   }
-  .logo-carousel-track > ul:first-child {
+  .auto-strip-track > ul:first-child {
     flex-wrap: wrap;
     justify-content: center;
     padding-right: 0;
   }
-  .logo-carousel-track > ul:first-child > li[aria-hidden],
-  .logo-carousel-copy,
-  .logo-carousel-toggle {
+  .auto-strip-track > ul:first-child > li[aria-hidden],
+  .auto-strip-copy,
+  .auto-strip-toggle {
     display: none;
   }
 }
