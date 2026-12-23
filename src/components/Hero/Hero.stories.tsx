@@ -17,7 +17,8 @@ const meta: Meta<typeof Hero> = {
           'the same path a reduced-motion visitor always gets even when a video IS provided), and ' +
           '`TextOnly` (neither given - a plain dark field behind the copy). `AcadianOverlay` swaps ' +
           'the default black scrim for the flag-colored one with its star blended in - see ' +
-          '`/design/otoshi`, where this came from.',
+          '`/design/otoshi`, where this came from. `LighterOverlay` sets `overlayOpacity` (how dark ' +
+          'the left side is, 0 to 1; default 0.9) and turns off the diagonal `texture`.',
       },
     },
   },
@@ -49,6 +50,10 @@ export const PosterOnly: Story = {
 
 export const WithBrandWedge: Story = {
   args: { ...SHARED_ARGS, imageSrc: heroPoster, videoSrc: heroVideo, wedge: true },
+};
+
+export const LighterOverlay: Story = {
+  args: { ...SHARED_ARGS, imageSrc: heroPoster, overlayOpacity: 0.6, texture: false },
 };
 
 export const TextOnly: Story = {

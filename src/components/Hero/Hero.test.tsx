@@ -98,6 +98,30 @@ describe('Hero', () => {
     expect(star).toHaveClass('mix-blend-screen');
   });
 
+  test('overlayOpacity scales the black scrim and keeps its proportions', () => {
+    mockMatchMedia(false);
+    const { container } = render(<Hero eyebrow="e" title="t" imageSrc="/poster.jpg" overlayOpacity={0.45} />);
+    expect(container.innerHTML).not.toContain('from-black/90');
+    const scrim = [...container.querySelectorAll<HTMLElement>('div')].find(d => d.style.backgroundImage.includes('linear-gradient'));
+    expect(scrim).toBeDefined();
+    expect(scrim!.style.backgroundImage).toContain('0.45');
+    expect(scrim!.style.backgroundImage).toContain('0.35');
+    expect(scrim!.style.backgroundImage).toContain('0.2');
+  });
+
+  test('overlayOpacity is clamped to 0..1', () => {
+    mockMatchMedia(false);
+    const { container } = render(<Hero eyebrow="e" title="t" imageSrc="/poster.jpg" overlayOpacity={3} />);
+    const scrim = [...container.querySelectorAll<HTMLElement>('div')].find(d => d.style.backgroundImage.includes('linear-gradient'));
+    expect(scrim!.style.backgroundImage).toMatch(/rgb\(0 0 0 \/ 1\)/);
+  });
+
+  test('texture={false} drops the diagonal hatch from the black scrim', () => {
+    mockMatchMedia(false);
+    const { container } = render(<Hero eyebrow="e" title="t" imageSrc="/poster.jpg" texture={false} />);
+    expect(container.querySelector('.pmg-texture')).not.toBeInTheDocument();
+  });
+
   test('overlay="acadian" drops the diagonal texture that the plain scrim carries', () => {
     mockMatchMedia(false);
     const scrim = render(<Hero eyebrow="e" title="t" imageSrc="/poster.jpg" />);
