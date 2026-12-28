@@ -16,10 +16,10 @@ const day = (n: number) => new Date(Date.UTC(2026, 9, 30 - n)).toISOString();
 const item = (n: number) => broadcast({ id: `b${n}`, title: `Message ${n}`, createdAt: day(n), cursor: `c${n}` });
 
 describe('a list with more than a page', () => {
-  test('says how many it shows of how many there are, and loads the older ones on request', async () => {
+  test('says how many it shows, and loads the older ones on request', async () => {
     const fetchSent = vi.fn(async (before?: string) => (before ? { items: [item(3)], total: 3 } : { items: [item(1), item(2)], total: 3 }));
     render(<BroadcastInbox {...baseProps} fetchSent={fetchSent} currentUserId="admin-1" canSendMessages />);
-    expect(await screen.findByText('2 of 3 conversations')).toBeInTheDocument();
+    expect(await screen.findByText('2 conversations')).toBeInTheDocument();
     expect(screen.queryByText('Message 3')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Load more' }));

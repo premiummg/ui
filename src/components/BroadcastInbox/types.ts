@@ -8,14 +8,21 @@ export interface BroadcastInboxStrings extends ConversationThreadStrings {
   receivedTabLabel: string;
   // With chats: the tab that holds the announcements (Sent and Received inside it).
   announcementsTabLabel?: string;
+  // With chats: the tab that holds surveys (their own Sent, Received and Other sent, out of Announcements').
+  surveysTabLabel?: string;
   // Only needed when the inbox is given `showFeedback`.
   feedbackTabLabel?: string;
   // Name of the dot beside a conversation with something new in it (read by screen readers and shown on hover).
   unreadMarkLabel?: string;
   noFeedbackYet?: string;
-  // Only needed when the inbox is given `fetchDivisionSent`.
+  // Only needed when the inbox is given `fetchDivisionSent`. Read inside both Announcements and Surveys - each
+  // only ever sees its own kind, so one pair of words serves both.
   otherSentTabLabel?: string;
   noOtherSentYet?: string;
+  // Surveys' own empty states; each falls back to Announcements' when omitted.
+  noSurveysSentYet?: string;
+  noSurveysReceivedYet?: string;
+  noSurveysOtherSentYet?: string;
   newMessageLabel: string;
   unreadOnlyLabel: (count: number) => string;
   // Over the list, how many conversations it shows and, when the list has more than were loaded, how many there
@@ -64,14 +71,10 @@ export interface BroadcastInboxStrings extends ConversationThreadStrings {
   // Optional: the date picker falls back to its English defaults.
   dateClearLabel?: string;
   dateTodayLabel?: string;
-  // Only needed when the inbox is given `fetchDivisionSent`: the Other sent tab's own filters, across divisions
-  // and kinds. Fall back to English when omitted.
+  // Only needed when the inbox is given `fetchDivisionSent`: the Other sent tab's own division filter. Falls
+  // back to English when omitted.
   divisionFilterLabel?: string;
   divisionAllLabel?: string;
-  kindFilterLabel?: string;
-  kindAllLabel?: string;
-  kindMessageLabel?: string;
-  kindSurveyLabel?: string;
   clearFiltersLabel: string;
   noResultsLabel: string;
   backToMessagesLabel: string;

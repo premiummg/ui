@@ -96,12 +96,12 @@ function BroadcastRow({
 // The Sent/Received inbox: a compact list with search and filters. Opening a
 // conversation hands off to BroadcastDetail through onOpen. All filtering runs
 // on the lists already loaded, so there are no extra requests per keystroke.
-type InboxView = BroadcastSide | 'unread' | 'feedback' | 'divisionSent' | 'chats' | 'otherChats';
+type InboxView = BroadcastSide | 'unread' | 'feedback' | 'divisionSent' | 'chats' | 'otherChats' | 'surveysSent' | 'surveysReceived' | 'surveysOtherSent';
 // The tab the inbox was last on, kept outside the component because the component is unmounted while a
 // conversation is open. It belongs to the person: somebody else signing in on the same screen starts on the default.
-// With chats, Chats and Announcements each split into Sent and Received: the side last chosen in each is kept too.
+// With chats, Chats, Announcements and Surveys each split into Sent and Received: the side last chosen in each is kept too.
 type Side = 'sent' | 'received';
-let lastInbox: { user: string | undefined; view: InboxView; chatSide?: Side; announcementSide?: Side } | null = null;
+let lastInbox: { user: string | undefined; view: InboxView; chatSide?: Side; announcementSide?: Side; surveysSide?: Side } | null = null;
 // For tests: start the next inbox on its default tab.
 export function forgetInboxView(): void {
   lastInbox = null;
@@ -129,6 +129,8 @@ const defaultListCount = (n: number, total?: number) =>
 const capBadge = (n: number) => (n > BADGE_CAP ? `${BADGE_CAP}+` : String(n));
 // When a conversation last moved: its latest reply, or when it was sent.
 const lastActivity = (b: ChatBroadcast) => b.messages.reduce((latest, m) => (m.createdAt > latest ? m.createdAt : latest), b.createdAt);
+// A survey, not a plain message: Surveys reads these out of Sent/Received/Other sent instead of Announcements.
+const isSurvey = (b: ChatBroadcast) => b.kind === 'survey';
 
 // Each person gets an inbox of their own: when the person signed in changes while the inbox stays on screen (a sign out
 // and sign in, another tab), it starts empty instead of keeping the lists, cursors and older pages of the one before.
@@ -162,7 +164,8 @@ function InboxOfOnePerson({
   const canReadOtherChats = !!chats?.fetchOtherChats;
   const defaultView: InboxView = hasChats ? 'chats' : canReadSent ? 'sent' : 'received';
   const isAvailable = (v: InboxView) =>
-    v === 'sent' ? canReadSent : v === 'feedback' ? showFeedback : v === 'divisionSent' ? canReadDivisionSent
+    v === 'sent' || v === 'surveysSent' ? canReadSent : v === 'feedback' ? showFeedback
+      : v === 'divisionSent' || v === 'surveysOtherSent' ? canReadDivisionSent
       : v === 'chats' ? hasChats : v === 'otherChats' ? canReadOtherChats : true;
   // Sent, Received, Other sent, or every conversation with something new from Sent/Received. Opening a conversation
   // takes the inbox off the screen, so the tab it was on is remembered for when the person comes back to the list.
@@ -173,14 +176,17 @@ function InboxOfOnePerson({
   const remembered = lastInbox && lastInbox.user === currentUserId ? lastInbox : null;
   const [chatSide, setChatSideState] = useState<Side>(remembered?.chatSide ?? 'received');
   const [announcementSide, setAnnouncementSide] = useState<Side>(remembered?.announcementSide ?? 'received');
+  const [surveysSide, setSurveysSide] = useState<Side>(remembered?.surveysSide ?? 'received');
   const setView = (next: InboxView) => {
     const side = next === 'sent' || next === 'received' ? next : announcementSide;
+    const sSide = next === 'surveysSent' ? 'sent' : next === 'surveysReceived' ? 'received' : surveysSide;
     if (side !== announcementSide) setAnnouncementSide(side);
-    lastInbox = { user: currentUserId, view: next, chatSide, announcementSide: side };
+    if (sSide !== surveysSide) setSurveysSide(sSide);
+    lastInbox = { user: currentUserId, view: next, chatSide, announcementSide: side, surveysSide: sSide };
     setViewState(next);
   };
   const setChatSide = (next: Side) => {
-    lastInbox = { user: currentUserId, view, chatSide: next, announcementSide };
+    lastInbox = { user: currentUserId, view, chatSide: next, announcementSide, surveysSide };
     setChatSideState(next);
   };
   // The role or the features can arrive after the first render: a tab that is not there (any more) is not stayed on.
@@ -209,10 +215,6 @@ function InboxOfOnePerson({
   const [sent, setSent] = useState<ChatBroadcast[]>([]);
   const [received, setReceived] = useState<ChatBroadcast[]>([]);
   const [divisionSent, setDivisionSent] = useState<ChatBroadcast[]>([]);
-  // How many there are in all in each list, when the app says (the page loaded is not always all of it).
-  const [sentTotal, setSentTotal] = useState<number | undefined>(undefined);
-  const [receivedTotal, setReceivedTotal] = useState<number | undefined>(undefined);
-  const [divisionSentTotal, setDivisionSentTotal] = useState<number | undefined>(undefined);
   // Whether each list has older conversations to load, and whether one was loaded already: from then on the check of
   // the newest page no longer says whether there are more, only the last page asked for does.
   const [more, setMore] = useState<Record<'sent' | 'received' | 'divisionSent' | 'feedback', boolean>>({ sent: false, received: false, divisionSent: false, feedback: false });
@@ -231,9 +233,8 @@ function InboxOfOnePerson({
   const [status, setStatus] = useState<StatusFilter>('all');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  // Other sent only: across every division and both kinds, so narrowing to one of each is its own filter pair.
+  // Other sent only: across every division, so narrowing to one is its own filter.
   const [division, setDivision] = useState('all');
-  const [kind, setKind] = useState<'all' | 'message' | 'survey'>('all');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -243,7 +244,6 @@ function InboxOfOnePerson({
     from: useId(),
     to: useId(),
     division: useId(),
-    kind: useId(),
   };
 
   useEffect(() => {
@@ -260,7 +260,6 @@ function InboxOfOnePerson({
         if (!live || seq !== sentSeq) return;
         const page = asPage(r);
         setSent((prev) => withFirstPage(prev, page.items, page));
-        setSentTotal(page.total);
         if (!olderLoaded.current.sent) { setMore((m) => ({ ...m, sent: morePages(page, page.items.length) })); nextCursors.current.sent = page.nextCursor; }
       }).catch(() => {});
     };
@@ -270,7 +269,6 @@ function InboxOfOnePerson({
         if (!live || seq !== receivedSeq) return;
         const page = asPage(r);
         setReceived((prev) => withFirstPage(prev, page.items, page));
-        setReceivedTotal(page.total);
         if (!olderLoaded.current.received) { setMore((m) => ({ ...m, received: morePages(page, page.items.length) })); nextCursors.current.received = page.nextCursor; }
       }).catch(() => {});
     };
@@ -280,7 +278,6 @@ function InboxOfOnePerson({
         if (!live || seq !== divisionSentSeq) return;
         const page = asPage(r);
         setDivisionSent((prev) => withFirstPage(prev, page.items, page));
-        setDivisionSentTotal(page.total);
         if (!olderLoaded.current.divisionSent) { setMore((m) => ({ ...m, divisionSent: morePages(page, page.items.length) })); nextCursors.current.divisionSent = page.nextCursor; }
       }).catch(() => {});
     };
@@ -322,10 +319,13 @@ function InboxOfOnePerson({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canReadSent, canReadDivisionSent, ownFeedbackList, pollIntervalMs, currentUserId]);
 
-  // The older ones of a list: what comes after the last conversation on screen, which its cursor says.
+  // The older ones of a list: what comes after the last conversation on screen, which its cursor says. Surveys
+  // reads the exact same lists as Announcements, just filtered by kind afterwards - no list of its own to page.
   type ListName = 'sent' | 'received' | 'divisionSent' | 'feedback';
   const listsOfView: ListName[] =
-    view === 'sent' ? ['sent'] : view === 'received' ? ['received'] : view === 'divisionSent' ? ['divisionSent']
+    view === 'sent' || view === 'surveysSent' ? ['sent']
+      : view === 'received' || view === 'surveysReceived' ? ['received']
+      : view === 'divisionSent' || view === 'surveysOtherSent' ? ['divisionSent']
       : view === 'feedback' && ownFeedbackList ? ['feedback']
         // The unread view shows the feedback of its own list too, so it pages it as well.
         : [...(canReadSent ? ['sent' as const] : []), 'received' as const, ...(view === 'unread' && ownFeedbackList ? ['feedback' as const] : [])];
@@ -348,10 +348,10 @@ function InboxOfOnePerson({
           const have = new Set(prev.map((b) => b.id));
           return [...prev, ...page.items.filter((b) => !have.has(b.id))];
         };
-        if (list === 'sent') { setSent(append); if (page.total !== undefined) setSentTotal(page.total); }
-        else if (list === 'received') { setReceived(append); if (page.total !== undefined) setReceivedTotal(page.total); }
+        if (list === 'sent') setSent(append);
+        else if (list === 'received') setReceived(append);
         else if (list === 'feedback') setFeedbackList(append);
-        else { setDivisionSent(append); if (page.total !== undefined) setDivisionSentTotal(page.total); }
+        else setDivisionSent(append);
       }));
     } catch { /* the button stays, and a later try asks again */ }
     finally { setLoadingMore(false); }
@@ -359,9 +359,15 @@ function InboxOfOnePerson({
 
   // With a Feedback tab, feedback lives there and not in Sent or Received.
   const inSentReceived = (b: ChatBroadcast) => !(showFeedback && b.isFeedback);
-  // The Feedback tab counts what is still unread, so the number goes down as feedback is opened.
-  const receivedUnreadCount = received.filter((b) => inSentReceived(b) && b.unread).length;
+  // The Feedback tab counts what is still unread, so the number goes down as feedback is opened. Surveys read out
+  // of Sent/Received/Other sent too, each counted on their own so a survey waiting for an answer shows on the
+  // Surveys tab, not on Announcements'.
+  const receivedUnreadCount = received.filter((b) => inSentReceived(b) && b.unread && !isSurvey(b)).length;
   const feedbackUnreadCount = new Set([...feedbackList, ...received, ...sent].filter((b) => b.isFeedback && b.unread).map((b) => b.id)).size;
+  const divisionSentUnreadCount = divisionSent.filter((b) => inSentReceived(b) && b.unread && !isSurvey(b)).length;
+  const surveysReceivedUnreadCount = received.filter((b) => inSentReceived(b) && b.unread && isSurvey(b)).length;
+  const surveysOtherSentUnreadCount = divisionSent.filter((b) => inSentReceived(b) && b.unread && isSurvey(b)).length;
+  const surveysUnreadCount = new Set([...received, ...sent].filter((b) => isSurvey(b) && b.unread).map((b) => b.id)).size;
 
   // Each row carries the side it belongs to: the status and the people shown
   // depend on it, and the unread view mixes both.
@@ -373,33 +379,39 @@ function InboxOfOnePerson({
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
         .map((b) => ({ b, side: 'received' as const }));
     }
-    if (view === 'sent') return sent.filter(inSentReceived).map((b) => ({ b, side: 'sent' as const }));
-    if (view === 'received') return received.filter(inSentReceived).map((b) => ({ b, side: 'received' as const }));
+    if (view === 'sent') return sent.filter((b) => inSentReceived(b) && !isSurvey(b)).map((b) => ({ b, side: 'sent' as const }));
+    if (view === 'received') return received.filter((b) => inSentReceived(b) && !isSurvey(b)).map((b) => ({ b, side: 'received' as const }));
     // Tagged as the 'sent' side, not a new side of its own: a division-mate's broadcast reads exactly like a
     // sent one (recipients, waiting/answered status) - just not written by the caller, same as BroadcastRow's
     // own mine check already handles for an admin-all viewing their own Sent tab.
-    if (view === 'divisionSent') return divisionSent.filter(inSentReceived).map((b) => ({ b, side: 'sent' as const }));
-    const unreadSent = sent.filter((b) => b.unread);
+    if (view === 'divisionSent') return divisionSent.filter((b) => inSentReceived(b) && !isSurvey(b)).map((b) => ({ b, side: 'sent' as const }));
+    if (view === 'surveysSent') return sent.filter((b) => inSentReceived(b) && isSurvey(b)).map((b) => ({ b, side: 'sent' as const }));
+    if (view === 'surveysReceived') return received.filter((b) => inSentReceived(b) && isSurvey(b)).map((b) => ({ b, side: 'received' as const }));
+    if (view === 'surveysOtherSent') return divisionSent.filter((b) => inSentReceived(b) && isSurvey(b)).map((b) => ({ b, side: 'sent' as const }));
+    // unread: never a survey, which has its own tab and its own count.
+    const unreadSent = sent.filter((b) => b.unread && !isSurvey(b));
     const seen = new Set(unreadSent.map((b) => b.id));
     return [
       ...unreadSent.map((b) => ({ b, side: 'sent' as const })),
       ...[...received, ...(ownFeedbackList ? feedbackList : [])]
-        .filter((b, i, all) => b.unread && !seen.has(b.id) && all.findIndex((x) => x.id === b.id) === i)
+        .filter((b, i, all) => b.unread && !isSurvey(b) && !seen.has(b.id) && all.findIndex((x) => x.id === b.id) === i)
         .map((b) => ({ b, side: 'received' as const })),
     ];
   }, [view, sent, received, divisionSent, feedbackList, showFeedback, ownFeedbackList]);
-  const loadingItems =
-    (view !== 'received' && view !== 'divisionSent' && canReadSent && loadingSent)
-    || (view !== 'sent' && view !== 'divisionSent' && loadingReceived)
-    || (view === 'divisionSent' && canReadDivisionSent && loadingDivisionSent)
-    || ((view === 'feedback' || view === 'unread') && ownFeedbackList && loadingFeedback);
+  const loadingFor = (list: ListName): boolean =>
+    list === 'sent' ? (canReadSent && loadingSent)
+      : list === 'received' ? loadingReceived
+      : list === 'divisionSent' ? (canReadDivisionSent && loadingDivisionSent)
+      : (ownFeedbackList && loadingFeedback);
+  const loadingItems = listsOfView.some(loadingFor);
 
-  const onDivisionSent = view === 'divisionSent';
-  const filtersActive = !!query.trim() || status !== 'all' || !!from || !!to || (onDivisionSent && (division !== 'all' || kind !== 'all'));
-  // Every division an Other sent broadcast actually names, in the order they first appear, for the filter's options.
+  const onOtherSent = view === 'divisionSent' || view === 'surveysOtherSent';
+  const filtersActive = !!query.trim() || status !== 'all' || !!from || !!to || (onOtherSent && division !== 'all');
+  // Every division an Other sent broadcast actually names, in the order they first appear, for the filter's
+  // options - Announcements' and Surveys' Other sent each only offer the divisions of their own kind.
   const divisionOptions = useMemo(
-    () => [...new Set(divisionSent.map((b) => b.senderDivision).filter((d): d is string => !!d))],
-    [divisionSent],
+    () => [...new Set(divisionSent.filter((b) => (view === 'surveysOtherSent' ? isSurvey(b) : !isSurvey(b))).map((b) => b.senderDivision).filter((d): d is string => !!d))],
+    [divisionSent, view],
   );
 
   function matchesFilters({ b, side }: { b: ChatBroadcast; side: BroadcastSide }): boolean {
@@ -407,10 +419,7 @@ function InboxOfOnePerson({
     const day = localDay(b.createdAt);
     if (from && day < from) return false;
     if (to && day > to) return false;
-    if (onDivisionSent) {
-      if (division !== 'all' && b.senderDivision !== division) return false;
-      if (kind !== 'all' && (b.kind ?? 'message') !== kind) return false;
-    }
+    if (onOtherSent && division !== 'all' && b.senderDivision !== division) return false;
     if (!matchesSearch(query, [b.title, ...peopleOf(b, side).map((p) => p.name)].join(' '))) return false;
     return true;
   }
@@ -434,11 +443,10 @@ function InboxOfOnePerson({
       ].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
     : visible.map((row) => ({ kind: 'broadcast' as const, at: row.b.createdAt, row }));
   const hasRows = rows.length > 0 || (mixesChats && unreadChats.length > 0);
-  // The total of the open list, said only when it is the list as it is: a search or a status narrows it, and a
-  // Feedback tab takes feedback out of Sent and Received, so then it would not be the number on screen.
-  const listTotal = filtersActive || (showFeedback && view !== 'divisionSent') ? undefined
-    : view === 'sent' ? sentTotal : view === 'received' ? receivedTotal : view === 'divisionSent' ? divisionSentTotal : undefined;
-  const unreadCount = new Set([...(canReadSent ? sent : []), ...received, ...(ownFeedbackList ? feedbackList : [])].filter((b) => b.unread).map((b) => b.id)).size
+  // Sent/Received/Other sent each now always split by kind (Announcements vs Surveys), so the server's total -
+  // both kinds together - no longer matches what is on screen; the count below reads the list as loaded instead.
+  const listTotal = undefined;
+  const unreadCount = new Set([...(canReadSent ? sent : []), ...received, ...(ownFeedbackList ? feedbackList : [])].filter((b) => b.unread && !isSurvey(b)).map((b) => b.id)).size
     + unreadChats.length;
   // What a tab says about itself is only what is NEW in it (nothing when nothing is), capped at 99+: the row is a
   // prompt to go and read, not an inventory. Sent has no "new" of its own, so it never carries a number. How many
@@ -456,7 +464,6 @@ function InboxOfOnePerson({
     setFrom('');
     setTo('');
     setDivision('all');
-    setKind('all');
   }
 
   async function confirmDelete() {
@@ -481,6 +488,18 @@ function InboxOfOnePerson({
     { value: 'answered', label: strings.statusAnsweredLabel },
     { value: 'closed', label: strings.statusClosedLabel },
   ];
+  // Inside Announcements and inside Surveys: Sent (if the role sends), Received, and Other sent (admin-all) -
+  // only shown with more than one choice, same as Received used to stand alone with nothing to switch to.
+  const announcementSubOptions = [
+    ...(canReadSent ? [{ value: 'sent' as const, label: strings.sentTabLabel }] : []),
+    { value: 'received' as const, label: tabLabel(strings.receivedTabLabel, receivedUnreadCount) },
+    ...(canReadDivisionSent ? [{ value: 'divisionSent' as const, label: tabLabel(strings.otherSentTabLabel ?? 'Other sent', divisionSentUnreadCount) }] : []),
+  ];
+  const surveysSubOptions = [
+    ...(canReadSent ? [{ value: 'surveysSent' as const, label: strings.sentTabLabel }] : []),
+    { value: 'surveysReceived' as const, label: tabLabel(strings.receivedTabLabel, surveysReceivedUnreadCount) },
+    ...(canReadDivisionSent ? [{ value: 'surveysOtherSent' as const, label: tabLabel(strings.otherSentTabLabel ?? 'Other sent', surveysOtherSentUnreadCount) }] : []),
+  ];
 
   return (
     <div className="space-y-3">
@@ -490,13 +509,21 @@ function InboxOfOnePerson({
             options={[
               { value: 'chats' as const, label: tabLabel(chats.strings.chatsTabLabel, unreadChats.length) },
               { value: 'announcements' as const, label: tabLabel(strings.announcementsTabLabel ?? 'Announcements', receivedUnreadCount) },
+              { value: 'surveys' as const, label: tabLabel(strings.surveysTabLabel ?? 'Surveys', surveysUnreadCount) },
               { value: 'unread' as const, label: unreadTabLabel },
               ...(showFeedback ? [{ value: 'feedback' as const, label: tabLabel(strings.feedbackTabLabel ?? 'Feedback', feedbackUnreadCount) }] : []),
-              ...(canReadDivisionSent ? [{ value: 'divisionSent' as const, label: tabLabel(strings.otherSentTabLabel ?? 'Other sent', divisionSent.filter((b) => inSentReceived(b) && b.unread).length) }] : []),
               ...(canReadOtherChats ? [{ value: 'otherChats' as const, label: chats.strings.otherChatsTabLabel ?? 'Other chats' }] : []),
             ]}
-            value={view === 'sent' || view === 'received' ? 'announcements' : view}
-            onChange={(next) => setView(next === 'announcements' ? (canReadSent ? announcementSide : 'received') : next)}
+            value={
+              view === 'sent' || view === 'received' || view === 'divisionSent' ? 'announcements'
+                : view === 'surveysSent' || view === 'surveysReceived' || view === 'surveysOtherSent' ? 'surveys'
+                : view
+            }
+            onChange={(next) => {
+              if (next === 'announcements') return setView(canReadSent ? announcementSide : 'received');
+              if (next === 'surveys') return setView(canReadSent ? (surveysSide === 'sent' ? 'surveysSent' : 'surveysReceived') : 'surveysReceived');
+              setView(next);
+            }}
           />
         ) : (
           <SegmentedControl
@@ -553,15 +580,11 @@ function InboxOfOnePerson({
           onChange={setChatSide}
         />
       )}
-      {chats && canReadSent && (view === 'sent' || view === 'received') && (
-        <SegmentedControl
-          options={[
-            { value: 'sent' as const, label: strings.sentTabLabel },
-            { value: 'received' as const, label: tabLabel(strings.receivedTabLabel, receivedUnreadCount) },
-          ]}
-          value={view}
-          onChange={setView}
-        />
+      {chats && announcementSubOptions.length > 1 && (view === 'sent' || view === 'received' || view === 'divisionSent') && (
+        <SegmentedControl options={announcementSubOptions} value={view} onChange={setView} />
+      )}
+      {chats && surveysSubOptions.length > 1 && (view === 'surveysSent' || view === 'surveysReceived' || view === 'surveysOtherSent') && (
+        <SegmentedControl options={surveysSubOptions} value={view} onChange={setView} />
       )}
 
       {chats && (view === 'chats' || view === 'otherChats') ? (
@@ -626,22 +649,13 @@ function InboxOfOnePerson({
             className="[&>button]:py-3"
           />
         </Field>
-        {onDivisionSent && (
+        {onOtherSent && (
           <Field id={ids.division} label={strings.divisionFilterLabel ?? 'Division'} className="min-w-[150px]">
             <select id={ids.division} value={division} onChange={(e) => setDivision(e.target.value)} className={CONTROL}>
               <option value="all">{strings.divisionAllLabel ?? 'All divisions'}</option>
               {divisionOptions.map((d) => (
                 <option key={d} value={d}>{d}</option>
               ))}
-            </select>
-          </Field>
-        )}
-        {onDivisionSent && (
-          <Field id={ids.kind} label={strings.kindFilterLabel ?? 'Type'} className="min-w-[130px]">
-            <select id={ids.kind} value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className={CONTROL}>
-              <option value="all">{strings.kindAllLabel ?? 'All'}</option>
-              <option value="message">{strings.kindMessageLabel ?? 'Message'}</option>
-              <option value="survey">{strings.kindSurveyLabel ?? 'Survey'}</option>
             </select>
           </Field>
         )}
@@ -657,7 +671,16 @@ function InboxOfOnePerson({
           <Card padding><p className="text-center text-sm text-gray-500 dark:text-gray-400">{strings.loadingLabel}</p></Card>
         ) : (
           <Card padding className="py-10 text-center">
-            <p className="text-sm text-gray-500 dark:text-gray-400">{view === 'sent' ? strings.noSentYet : view === 'received' ? strings.noReceivedYet : view === 'feedback' ? strings.noFeedbackYet ?? strings.noResultsLabel : view === 'divisionSent' ? strings.noOtherSentYet ?? strings.noResultsLabel : strings.noResultsLabel}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              {view === 'sent' ? strings.noSentYet
+                : view === 'received' ? strings.noReceivedYet
+                : view === 'feedback' ? strings.noFeedbackYet ?? strings.noResultsLabel
+                : view === 'divisionSent' ? strings.noOtherSentYet ?? strings.noResultsLabel
+                : view === 'surveysSent' ? strings.noSurveysSentYet ?? strings.noSentYet
+                : view === 'surveysReceived' ? strings.noSurveysReceivedYet ?? strings.noReceivedYet
+                : view === 'surveysOtherSent' ? strings.noSurveysOtherSentYet ?? strings.noOtherSentYet ?? strings.noResultsLabel
+                : strings.noResultsLabel}
+            </p>
           </Card>
         )
       ) : !entries.length ? (
@@ -688,7 +711,8 @@ function InboxOfOnePerson({
               strings={strings}
               // Feedback is managed by whoever reads it, even though it sits on the received side.
               canManage={(entry.row.side === 'sent' || !!entry.row.b.isFeedback) && (canManageBroadcast?.(entry.row.b) ?? false)}
-              onOpen={() => onOpen(entry.row.b.id)}
+              // A survey has no conversation to open: its row goes straight to the survey itself.
+              onOpen={() => (isSurvey(entry.row.b) && entry.row.b.contextLink ? entry.row.b.contextLink.onClick() : onOpen(entry.row.b.id))}
               onDeleteClick={() => setDeletingId(entry.row.b.id)}
             />
           ))}

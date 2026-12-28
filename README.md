@@ -514,12 +514,27 @@ multi-angle review of the library:
 - `LogoCarousel` (1.5.6): in dark mode the cards are steel grey, as other dark cards, not white; a card without a
   logo shows the name in white.
 
+### Added in 1.10.0
+
+- `BroadcastInbox` (with `chats`) gets a **Surveys** tab of its own, next to Chats and Announcements: a survey
+  (`ChatBroadcast.kind === 'survey'`) no longer shows in Announcements' Sent/Received/Unread/Other sent at all -
+  it reads out of the exact same `fetchSent`/`fetchReceived`/`fetchDivisionSent` data, filtered by kind, so no new
+  fetcher is needed. Surveys has its own Sent/Received (and Other sent, admin-all, with the same Division filter)
+  and carries its own unread count, kept out of the Unread tab the way Feedback already is. Opening a survey from
+  this tab goes straight to it through its `contextLink`, not through a conversation screen, since a survey never
+  has one. New optional strings: `surveysTabLabel`, `noSurveysSentYet`, `noSurveysReceivedYet`,
+  `noSurveysOtherSentYet`. Because Sent/Received/Other sent always split by kind now, the Type filter 1.9.1 added
+  to Other sent is gone (every list there is already one kind or the other) and the "N of Y conversations" count
+  is gone too (the server's total counts both kinds together, which no longer matches a kind-split list) - the
+  count now simply reads the list as loaded.
+
 ### Added in 1.9.1
 
 - `BroadcastInbox`'s Other sent tab (`fetchDivisionSent`, admin-all only) gets its own two filters, Division and
   Type (message/survey), built from `ChatBroadcast.senderDivision`/`kind` - an admin-all account looking across
   every division's messages can now narrow to one division or one kind instead of scrolling the whole mixed
   list. Both are optional-strings-with-English-fallback, same pattern as the rest of `BroadcastInboxStrings`.
+  (The Type filter is gone again as of 1.10.0 - see above.)
 - `ConversationThread` shows a WhatsApp-style date divider between messages from different calendar days
   (`todayLabel`/`yesterdayLabel` optional strings, falling back to a formatted date when omitted) - a thread
   spanning more than one day no longer shows only a bare time-of-day on every bubble.
