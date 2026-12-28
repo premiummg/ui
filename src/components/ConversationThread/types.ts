@@ -70,4 +70,10 @@ export interface ChatBroadcast {
   // Where this broadcast stands in the list it came from. Handed back to ask for the ones after it (see
   // BroadcastDataProps.fetchSent); the app only carries it.
   cursor?: string;
+  // 'survey' for a structured survey (answers, not a conversation); null/omitted for a plain message. Used by
+  // BroadcastInbox's Other sent tab to filter by kind.
+  kind?: 'survey' | null;
+  // The sender's division name. Only meaningful on "Other sent" (an admin-all account looking across divisions);
+  // the app's own Sent/Received are already all the caller's own division, so this is omitted there.
+  senderDivision?: string | null;
 }

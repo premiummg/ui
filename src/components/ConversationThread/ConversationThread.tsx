@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { FiCheck, FiSend } from 'react-icons/fi';
 import type { ChatMessage } from './types';
 import { Avatar } from './avatar';
@@ -21,6 +21,9 @@ export interface ConversationThreadStrings {
   imageTooLargeLabel?: string;
   tooManyImagesLabel?: string;
   unsupportedImageLabel?: string;
+  // The divider between days of messages (WhatsApp-style). Falls back to a plain formatted date when omitted.
+  todayLabel?: string;
+  yesterdayLabel?: string;
 }
 
 function pickerStrings(s: ConversationThreadStrings): ImageAttachmentPickerStrings | null {
@@ -61,6 +64,33 @@ export interface ConversationThreadProps {
   disabled?: boolean;
   disabledMessage?: string;
   onAuthorClick?: (authorId: string) => void;
+}
+
+function sameCalendarDay(a: string, b: string): boolean {
+  const x = new Date(a);
+  const y = new Date(b);
+  return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate();
+}
+
+// What the divider between two days of messages says: "Today"/"Yesterday" when the app gave those words, else a
+// plain formatted date (the year only when it isn't this one).
+function dayLabel(iso: string, strings: ConversationThreadStrings): string {
+  const now = new Date();
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (strings.todayLabel && sameCalendarDay(iso, now.toISOString())) return strings.todayLabel;
+  if (strings.yesterdayLabel && sameCalendarDay(iso, yesterday.toISOString())) return strings.yesterdayLabel;
+  const d = new Date(iso);
+  const sameYear = d.getFullYear() === now.getFullYear();
+  return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) });
+}
+
+function DateDivider({ label }: { label: string }) {
+  return (
+    <div className="flex items-center justify-center py-1">
+      <span className="rounded-full bg-gray-100 px-3 py-1 text-[11px] font-medium text-gray-500 dark:bg-white/10 dark:text-gray-400">{label}</span>
+    </div>
+  );
 }
 
 function Ticks({ read, strings }: { read: boolean; strings: ConversationThreadStrings }) {
@@ -317,11 +347,16 @@ export function ConversationThread({
         <>
           {/* A failed check keeps the messages already loaded and says so above them. */}
           {error && <p className="py-2 text-center text-xs" style={{ color: 'var(--premium-red)' }}>{strings.loadError}</p>}
-          {messages.map((m) => (m.systemText ? (
-            <p key={m.id} className="py-0.5 text-center text-xs text-gray-500 dark:text-gray-400">{m.systemText}</p>
-          ) : (
-            <MessageBubble key={m.id} message={m} mine={m.authorId === currentUserId} strings={strings} onAuthorClick={onAuthorClick} getAttachmentUrl={getAttachmentUrl} />
-          )))}
+          {messages.map((m, i) => (
+            <Fragment key={m.id}>
+              {(i === 0 || !sameCalendarDay(messages[i - 1].createdAt, m.createdAt)) && <DateDivider label={dayLabel(m.createdAt, strings)} />}
+              {m.systemText ? (
+                <p className="py-0.5 text-center text-xs text-gray-500 dark:text-gray-400">{m.systemText}</p>
+              ) : (
+                <MessageBubble message={m} mine={m.authorId === currentUserId} strings={strings} onAuthorClick={onAuthorClick} getAttachmentUrl={getAttachmentUrl} />
+              )}
+            </Fragment>
+          ))}
         </>
       )}
       {disabled ? (

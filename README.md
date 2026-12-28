@@ -514,6 +514,16 @@ multi-angle review of the library:
 - `LogoCarousel` (1.5.6): in dark mode the cards are steel grey, as other dark cards, not white; a card without a
   logo shows the name in white.
 
+### Added in 1.9.1
+
+- `BroadcastInbox`'s Other sent tab (`fetchDivisionSent`, admin-all only) gets its own two filters, Division and
+  Type (message/survey), built from `ChatBroadcast.senderDivision`/`kind` - an admin-all account looking across
+  every division's messages can now narrow to one division or one kind instead of scrolling the whole mixed
+  list. Both are optional-strings-with-English-fallback, same pattern as the rest of `BroadcastInboxStrings`.
+- `ConversationThread` shows a WhatsApp-style date divider between messages from different calendar days
+  (`todayLabel`/`yesterdayLabel` optional strings, falling back to a formatted date when omitted) - a thread
+  spanning more than one day no longer shows only a bare time-of-day on every bubble.
+
 ### Added in 1.8.0
 
 - `Hero` `overlayOpacity`: how dark the overlay is on its left, text side, from 0 to 1 (default 0.9, which keeps the
@@ -624,23 +634,6 @@ example `Pagination`'s `ofLabel`, `DatePicker`'s `todayLabel`) still overrides t
 shows a blank option while nothing is chosen. (Its options were not title-cased by default for a few versions; they
 are again, as before: pass `capitalize={false}` to show them exactly as stored.)
 `FormLabel` accepts `children` as well as `text`.
-
-### Unreleased: text/locale overrides on ten components, for a bilingual consumer
-
-`timesheet-payroll-system` is bilingual (EN/FR, via its own `useCopy()`/`i18n/copy/*.ts`), and ten
-components had fixed English strings baked in with no way to override them, which is why that app
-kept its own local copies instead of adopting these ones: `FormLabel` (the "(optional)" suffix),
-`DatePicker`/`MonthNav`/`WeekNav` (month/day names, headers, footer buttons), `ErrorBoundary` (the
-fallback's title/body/reload button), `PasswordInput` (the show/hide aria-labels), `Pagination`
-("of", Prev/Next), `FilterRow` ("Clear"), and `UnitField` (the custom-unit placeholder, "back to
-list", "Other…"). Every one of those strings is now an optional prop, each still defaulting to the
-same English copy - existing consumers (e.g. `pmg-intranet`, which is English-only) see no change
-unless they opt in. `DatePicker`/`MonthNav`/`WeekNav` take a single `locale` prop instead (a
-date-fns `Locale`, e.g. `import { fr } from 'date-fns/locale'`) rather than one string prop per
-label, since month/day names need real locale-aware formatting, not a hand-translated list - the
-same approach `timesheet-payroll-system`'s own local versions already used (via
-`Date.prototype.toLocaleDateString`), just routed through `date-fns`'s own locale mechanism since
-that's already a dependency here. Not yet published to the registry or consumed by either app.
 
 ## Develop
 

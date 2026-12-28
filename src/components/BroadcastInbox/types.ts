@@ -64,6 +64,14 @@ export interface BroadcastInboxStrings extends ConversationThreadStrings {
   // Optional: the date picker falls back to its English defaults.
   dateClearLabel?: string;
   dateTodayLabel?: string;
+  // Only needed when the inbox is given `fetchDivisionSent`: the Other sent tab's own filters, across divisions
+  // and kinds. Fall back to English when omitted.
+  divisionFilterLabel?: string;
+  divisionAllLabel?: string;
+  kindFilterLabel?: string;
+  kindAllLabel?: string;
+  kindMessageLabel?: string;
+  kindSurveyLabel?: string;
   clearFiltersLabel: string;
   noResultsLabel: string;
   backToMessagesLabel: string;

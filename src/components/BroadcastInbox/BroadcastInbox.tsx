@@ -231,6 +231,9 @@ function InboxOfOnePerson({
   const [status, setStatus] = useState<StatusFilter>('all');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
+  // Other sent only: across every division and both kinds, so narrowing to one of each is its own filter pair.
+  const [division, setDivision] = useState('all');
+  const [kind, setKind] = useState<'all' | 'message' | 'survey'>('all');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -239,6 +242,8 @@ function InboxOfOnePerson({
     status: useId(),
     from: useId(),
     to: useId(),
+    division: useId(),
+    kind: useId(),
   };
 
   useEffect(() => {
@@ -389,13 +394,23 @@ function InboxOfOnePerson({
     || (view === 'divisionSent' && canReadDivisionSent && loadingDivisionSent)
     || ((view === 'feedback' || view === 'unread') && ownFeedbackList && loadingFeedback);
 
-  const filtersActive = !!query.trim() || status !== 'all' || !!from || !!to;
+  const onDivisionSent = view === 'divisionSent';
+  const filtersActive = !!query.trim() || status !== 'all' || !!from || !!to || (onDivisionSent && (division !== 'all' || kind !== 'all'));
+  // Every division an Other sent broadcast actually names, in the order they first appear, for the filter's options.
+  const divisionOptions = useMemo(
+    () => [...new Set(divisionSent.map((b) => b.senderDivision).filter((d): d is string => !!d))],
+    [divisionSent],
+  );
 
   function matchesFilters({ b, side }: { b: ChatBroadcast; side: BroadcastSide }): boolean {
     if (status !== 'all' && broadcastStatus(b, side, currentUserId) !== status) return false;
     const day = localDay(b.createdAt);
     if (from && day < from) return false;
     if (to && day > to) return false;
+    if (onDivisionSent) {
+      if (division !== 'all' && b.senderDivision !== division) return false;
+      if (kind !== 'all' && (b.kind ?? 'message') !== kind) return false;
+    }
     if (!matchesSearch(query, [b.title, ...peopleOf(b, side).map((p) => p.name)].join(' '))) return false;
     return true;
   }
@@ -440,6 +455,8 @@ function InboxOfOnePerson({
     setStatus('all');
     setFrom('');
     setTo('');
+    setDivision('all');
+    setKind('all');
   }
 
   async function confirmDelete() {
@@ -609,6 +626,25 @@ function InboxOfOnePerson({
             className="[&>button]:py-3"
           />
         </Field>
+        {onDivisionSent && (
+          <Field id={ids.division} label={strings.divisionFilterLabel ?? 'Division'} className="min-w-[150px]">
+            <select id={ids.division} value={division} onChange={(e) => setDivision(e.target.value)} className={CONTROL}>
+              <option value="all">{strings.divisionAllLabel ?? 'All divisions'}</option>
+              {divisionOptions.map((d) => (
+                <option key={d} value={d}>{d}</option>
+              ))}
+            </select>
+          </Field>
+        )}
+        {onDivisionSent && (
+          <Field id={ids.kind} label={strings.kindFilterLabel ?? 'Type'} className="min-w-[130px]">
+            <select id={ids.kind} value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className={CONTROL}>
+              <option value="all">{strings.kindAllLabel ?? 'All'}</option>
+              <option value="message">{strings.kindMessageLabel ?? 'Message'}</option>
+              <option value="survey">{strings.kindSurveyLabel ?? 'Survey'}</option>
+            </select>
+          </Field>
+        )}
         {filtersActive && (
           <TextButton onClick={clearFilters} className="pb-3">
             <FiX size={12} /> {strings.clearFiltersLabel}
